@@ -1,0 +1,16 @@
+{
+  "owner": "Danny Chu",
+  "email": "danny.chu@revboss.com",
+  "timezone": "America/Chicago",
+  "demandbirdWorkspace": "Danny Chu",
+  "rbAppCompanyId": null,
+  "rbAppBaseUrl": "https://revboss.co",
+  "maxTranscripts": 8,
+  "sources": ["riverside", "descript", "granola"],
+  "blurbs": { "min": 5, "max": 8, "maxWords": 120 },
+  "skipMeetingKeywords": ["HR", "legal", "finance", "payroll", "comp", "compensation", "benefits", "performance review", "invoice", "contract", "renewal pricing", "attorney", "lawyer", "CPA", "tax"],
+  "rankHigh": ["1:1", "1-1", "catch up", "coffee", "standup", "stand-up", "sync", "touchbase"],
+  "rankLow": ["onboarding", "kickoff", "demo", "intro to RevBoss", "pitch", "discovery"],
+  "emailSubjectPrefix": "Blurbs",
+  "neverPosts": true
+}
