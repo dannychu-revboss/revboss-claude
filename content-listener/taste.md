@@ -70,3 +70,4 @@ Dated one-liners the routine appends. Newest at the bottom. Strongest signal:
 `POSTED` (I actually posted a blurb), then my replies.
 
 - 2026-12-04 · SETUP · taste file seeded from Demandbird top posts and Granola profile.
+- 2026-12-04 · RUN · first run sent 7 blurbs (Nov 30-Dec 4 window). Sources: Granola + Riverside; Descript David export unlabeled.

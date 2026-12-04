@@ -49,8 +49,12 @@ three for the window, then dedupe and rank.
 3. **Granola:** `search_meetings` with `from_date` = window start, `to_date` = today,
    `attended_only: true`. Page through `next_cursor`.
 4. **Dedupe:** a Descript project and a Riverside recording with the same guest name
-   within 2 days are the same session; keep the Riverside one (better speaker labels)
-   unless its transcript fails. A Granola note of the same session is also a duplicate.
+   within 2 days are the same session; always keep the Riverside one. Descript exports
+   often have NO speaker labels (seen 2026-12-04), so use a Descript project only when
+   no Riverside recording matches it. A Granola note of the same session is also a
+   duplicate.
+   Granola's `attended_only` also returns calls Danny was only invited to: if the notes
+   or transcript show he wasn't on the call, drop it.
 5. Drop anything whose title, folder or participants match `config.skipMeetingKeywords`
    (case-insensitive), or that the notes show is about HR, legal, or finance.
 6. Rank what's left:
