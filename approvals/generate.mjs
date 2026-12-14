@@ -95,8 +95,9 @@ function card(p) {
         <div><dt>Goes live</dt><dd>${fmtDay(p.live)}${p.scheduledAt ? `, ${fmtTime(p.scheduledAt)} ${esc(data.tz ?? '')}` : ''}</dd></div>
        </dl>`
     : `<dl class="when"><div><dt>Goes live</dt><dd>Date not set yet. We'll schedule it once you approve.</dd></div></dl>`;
-  const media = (p.media ?? []).map((m) =>
-    `<img src="${esc(m.file)}" alt="${esc(m.alt || 'Image that goes with this post')}" loading="lazy">`).join('');
+  const media = (p.media ?? []).map((m) => /\.(mp4|webm)$/i.test(m.file)
+    ? `<video src="${esc(m.file)}" controls playsinline preload="metadata"></video>`
+    : `<img src="${esc(m.file)}" alt="${esc(m.alt || 'Image that goes with this post')}" loading="lazy">`).join('');
   const long = p.content.length > 420;
   return `
   <article class="post" id="post-${p.id}" data-id="${p.id}" data-hook="${esc(p.hook)}">
@@ -220,7 +221,7 @@ h1{font-size:clamp(32px,5.4vw,50px);line-height:1.05;font-weight:800;margin:0 0 
 .li-body.clamp{max-height:15.5em;overflow:hidden;-webkit-mask:linear-gradient(#000 70%,transparent)}
 .tag{color:var(--tag);font-weight:600}
 .more{background:none;border:0;padding:10px 0;color:var(--or-ink);font-weight:700;min-height:44px}
-.li img{margin-top:12px;border-radius:8px;max-height:560px;width:auto}
+.li img,.li video{margin-top:12px;border-radius:8px;max-height:560px;width:auto;max-width:100%;display:block;background:#000}
 .acts{display:flex;gap:10px;flex-wrap:wrap}
 .acts button{min-height:48px;padding:0 22px;border-radius:999px;font-weight:700;font-size:16px;flex:1 1 180px}
 .ok{background:var(--or);color:#fff;border:2px solid var(--or)}
