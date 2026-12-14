@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Content idea bank</title>
+<meta name="claude:search" content="A searchable bank of content ideas for LinkedIn posts and newsletters, one card per idea, grouped by client. Each card scores originality, audience fit and completeness from 1 to 5, names the best asset format, keeps verbatim quotes and source links, and lists questions to raise a weak score. Filter, sort, edit status and scores, and export to CSV. Like a content backlog, editorial pipeline or swipe file.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0b1433;--panel:#111d47;--card:#15224f;--line:#26356b;--ink:#eef1fb;--mute:#a9b3d6;--s1:#e8452c;--s2:#f5a04b;--s3:#f7e463;--s4:#a8e0a0;--s5:#4fc1c6;--acc:#4fc1c6;--blue:#3b4fd8}
+:root[data-theme=light]{color-scheme:dark}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.05;margin:0}
+a{color:var(--acc)}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--s3);outline-offset:2px}
+.band{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+header{padding-top:clamp(20px,3vw,36px);padding-bottom:14px;background:linear-gradient(180deg,#0e1a44,var(--bg))}
+.top{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between;max-width:1400px;margin:0 auto}
+h1{font-size:clamp(30px,4.4vw,46px);font-weight:800}
+.stats{color:var(--mute);font-size:15px}
+.stats b{color:var(--ink);font-weight:700}
+.scale{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mute)}
+.scale i{width:22px;height:10px;border-radius:2px;display:inline-block}
+.search{max-width:1400px;margin:16px auto 0;position:relative}
+#q{width:100%;min-height:54px;padding:12px 16px 12px 46px;border-radius:10px;border:1px solid var(--line);background:#0a1230;font-size:18px}
+#q::placeholder{color:#7f8ab3}
+.search svg{position:absolute;left:15px;top:17px;width:20px;height:20px;stroke:var(--mute)}
+.filters{max-width:1400px;margin:12px auto 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.filters select,.btn{min-height:44px;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);font-size:15px}
+.filters select{max-width:100%}
+.tog{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-size:15px;cursor:pointer}
+.tog input{width:18px;height:18px;accent-color:var(--acc)}
+.btn.pri{background:var(--acc);color:#07122e;border-color:var(--acc);font-weight:700}
+.btn:hover{border-color:var(--mute)}
+.bar{max-width:1400px;margin:14px auto 0;display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:center;color:var(--mute);font-size:14px}
+#note{color:var(--s3)}
+main{padding-bottom:48px}
+.grid{max-width:1400px;margin:14px auto 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px;text-align:left;width:100%}
+.c:hover{border-color:#4a5c9e}
+.c h3{font-size:19px;font-weight:700;line-height:1.25}
+.meta{font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:13px;padding:2px 9px;border-radius:99px;background:#1d2c63;color:#d6dcf5;white-space:nowrap}
+.chip.flag{background:#3a1f2a;color:#ffb3a6}
+.chip.time{background:#3a3415;color:#f7e463}
+.chip.st{background:transparent;border:1px solid var(--line)}
+.sc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:auto}
+.s{border-radius:8px;padding:6px 8px;color:#0b1433;display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.s small{font-size:13px;font-weight:500}
+.s b{font-family:"Red Hat Display";font-size:22px;font-weight:800;line-height:1}
+.s.o{outline:2px dashed #fff;outline-offset:-4px}
+.foot{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute)}
+.foot .need{color:var(--s3);font-weight:700}
+.more{display:flex;justify-content:center;margin-top:20px}
+.empty{max-width:760px;margin:40px auto;text-align:center;padding:40px 20px;border:1px dashed var(--line);border-radius:14px}
+.empty h2{font-size:28px;margin-bottom:10px}
+.empty p{color:var(--mute);margin:6px 0}
+/* detail */
+#dlg{position:fixed;inset:0;display:none;z-index:10}
+#dlg.on{display:block}
+#dlg .scrim{position:absolute;inset:0;background:rgba(3,7,22,.6)}
+#dlg .sheet{position:absolute;top:0;right:0;bottom:0;width:min(780px,100%);background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;overscroll-behavior:contain}
+.dh{position:sticky;top:0;background:var(--panel);border-bottom:1px solid var(--line);padding:14px 20px;display:flex;gap:12px;justify-content:space-between;align-items:center;z-index:1}
+.dh .meta{font-size:14px}
+.db{padding:20px;display:flex;flex-direction:column;gap:24px}
+.db h2{font-size:clamp(24px,3vw,32px);font-weight:800}
+.db h4{font-family:"Red Hat Display";font-size:17px;margin:0 0 8px;font-weight:700}
+.angle{font-size:17px;color:#dfe4f7;margin:10px 0 0}
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.bs{border-radius:10px;padding:12px;color:#0b1433}
+.bs .n{font-family:"Red Hat Display";font-size:40px;font-weight:800;line-height:1}
+.bs .l{font-weight:700;font-size:14px}
+.bs p{margin:6px 0 0;font-size:14px;line-height:1.4}
+.bs .was{font-size:13px;margin-top:4px}
+@media(max-width:560px){.big{grid-template-columns:1fr}}
+.kv{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:6px 14px;font-size:15px}
+.kv dt{color:var(--mute)}.kv dd{margin:0}
+blockquote{margin:0 0 10px;padding:10px 14px;border-left:4px solid var(--acc);background:#0d1840;border-radius:0 8px 8px 0}
+blockquote p{margin:0 0 4px;font-size:16px}
+blockquote cite{font-style:normal;font-size:13px;color:var(--mute)}
+ul.plain{margin:0;padding-left:18px}ul.plain li{margin-bottom:6px}
+.q{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px;background:#0f1a44}
+.q.ans{opacity:.7}
+.q .qt{font-weight:700;margin:4px 0}
+.q .why{font-size:14px;color:var(--mute);margin:0 0 8px}
+.q textarea{width:100%;min-height:64px;border-radius:8px;border:1px solid var(--line);background:#0a1230;padding:8px 10px;font-size:16px}
+.qrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.dimtag{font-size:13px;font-weight:700;padding:2px 8px;border-radius:99px;color:#0b1433}
+.edit{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.edit label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute)}
+.edit select,.edit input,#notes,#kill{min-height:44px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:#0a1230;font-size:16px;color:var(--ink)}
+#notes{width:100%;min-height:90px}
+.log{font-size:14px;color:var(--mute)}
+.log li{margin-bottom:4px}
+.saved{font-size:14px;color:var(--s4)}
+.err{color:var(--s1)}
+.src a{word-break:break-word}
+@media(prefers-reduced-motion:no-preference){.c{transition:border-color .15s}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="top">
+    <div>
+      <h1>Content idea bank</h1>
+      <div class="stats" id="stats">Loading ideas…</div>
+    </div>
+    <div class="scale" aria-label="Score colours, 1 to 5"><span>Score</span><i style="background:var(--s1)"></i><i style="background:var(--s2)"></i><i style="background:var(--s3)"></i><i style="background:var(--s4)"></i><i style="background:var(--s5)"></i><span>1 → 5</span></div>
+  </div>
+  <div class="search">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="Search ideas, quotes, sources, topics, questions…" aria-label="Search ideas" autocomplete="off">
+  </div>
+  <div class="filters" id="filters">
+    <select id="f-client" aria-label="Client"><option value="">All clients</option></select>
+    <select id="f-voice" aria-label="Voice"><option value="">All voices</option></select>
+    <select id="f-pillar" aria-label="Pillar"><option value="">Any pillar</option></select>
+    <select id="f-asset" aria-label="Asset type"><option value="">Any asset</option></select>
+    <select id="f-channel" aria-label="Channel"><option value="">Any channel</option><option value="linkedin">LinkedIn</option><option value="newsletter">Newsletter</option></select>
+    <select id="f-status" aria-label="Status"><option value="open">Open (not posted or killed)</option><option value="">Any status</option></select>
+    <select id="f-o" aria-label="Minimum originality"><option value="0">Originality: any</option><option value="3">Originality 3+</option><option value="4">Originality 4+</option><option value="5">Originality 5</option></select>
+    <select id="f-i" aria-label="Minimum ICP fit"><option value="0">ICP fit: any</option><option value="3">ICP fit 3+</option><option value="4">ICP fit 4+</option><option value="5">ICP fit 5</option></select>
+    <select id="f-c" aria-label="Minimum completeness"><option value="0">Completeness: any</option><option value="3">Completeness 3+</option><option value="4">Completeness 4+</option><option value="5">Completeness 5</option></select>
+    <label class="tog"><input type="checkbox" id="f-need"> Needs client input</label>
+    <label class="tog"><input type="checkbox" id="f-time"> Time-sensitive</label>
+    <select id="sort" aria-label="Sort"><option value="total">Best overall</option><option value="ready">Closest to ready</option><option value="o">Most original</option><option value="i">Best ICP fit</option><option value="signal">Most mentioned</option><option value="new">Newest</option><option value="useby">Use-by date</option></select>
+  </div>
+  <div class="bar"><span id="count"></span><span id="note" role="status"></span><span><button class="btn" id="reset" type="button">Clear filters</button> <button class="btn" id="csv" type="button">Export CSV</button></span></div>
+</header>
+<main class="band">
+  <div class="grid" id="grid"></div>
+  <div class="more" id="morewrap" hidden><button class="btn" id="more" type="button">Show more</button></div>
+  <div class="empty" id="empty" hidden>
+    <h2 id="emptyT">No ideas yet</h2>
+    <p id="emptyP">The nightly second-brain miner adds idea cards here as it reads each client's brain. Once the first run finishes, every idea shows up as a card you can search, filter and score.</p>
+  </div>
+</main>
+<div id="dlg" aria-hidden="true">
+  <div class="scrim" id="scrim"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dtitle">
+    <div class="dh"><div class="meta" id="dmeta"></div><button class="btn" id="close" type="button">Close</button></div>
+    <div class="db" id="dbody"></div>
+  </div>
+</div>
+<script>
+{
+const $=s=>document.getElementById(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const href=u=>typeof u==='string'&&u.startsWith('https://')?esc(u):'';
+const SC=['','var(--s1)','var(--s2)','var(--s3)','var(--s4)','var(--s5)'];
+const DIM={originality:'Originality',icp:'ICP fit',completeness:'Completeness'};
+const STATUSES=['new','proposed','on-board','picked','drafted','posted','killed'];
+const FLAG={named_client:'Named client',third_party:'Third-party story',numbers_check:'Check numbers',confidential:'Confidential',client_said_no:'Client pushed back'};
+const PAGE=60;
+let db=null,user=null,myId=null,cards=new Map(),shown=PAGE,openId=null,loaded=false;
+
+const eff=(c,d)=>{const o=c.override&&c.override[d];return Number.isFinite(o)?o:(c.scores?.[d]?.score??0)};
+const total=c=>eff(c,'originality')+eff(c,'icp')+eff(c,'completeness');
+const needs=c=>(c.questions||[]).some(q=>q.status!=='answered');
+const isOpen=c=>!['posted','killed'].includes(c.status);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmtDate=s=>{if(!s)return'';const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s);if(!m)return esc(s);return new Date(+m[1],+m[2]-1,+m[3]).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})};
+
+function hay(c){
+  if(c._h)return c._h;
+  const parts=[c.id,c.client,c.voice,c.title,c.angle,c.pillar,(c.topics||[]).join(' '),c.asset?.type,c.asset?.alt,c.status,c.legacy_id,c.team_notes,
+    ...(c.quotes||[]).map(q=>q.text+' '+q.speaker),...(c.facts||[]).map(f=>f.text),...(c.sources||[]).map(s=>s.file+' '+s.kind),
+    ...(c.questions||[]).map(q=>q.q+' '+(q.answer||'')),...(c.links||[]).map(l=>l.label)];
+  return c._h=parts.filter(Boolean).join(' ').toLowerCase();
+}
+
+function fill(id,vals,label){
+  const el=$(id),cur=el.value;
+  el.innerHTML=`<option value="">${label}</option>`+vals.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');
+  if(vals.includes(cur))el.value=cur;
+}
+function refreshFilters(){
+  const all=[...cards.values()],cl=$('f-client').value;
+  const uniq=(f,src=all)=>[...new Set(src.flatMap(f).filter(Boolean))].sort();
+  fill('f-client',uniq(c=>[c.client]),'All clients');
+  const scoped=cl?all.filter(c=>c.client===cl):all;
+  fill('f-voice',uniq(c=>[c.voice],scoped),'All voices');
+  fill('f-pillar',uniq(c=>[c.pillar],scoped),'Any pillar');
+  fill('f-asset',uniq(c=>[c.asset?.type,c.asset?.alt],scoped),'Any asset');
+}
+
+function filtered(){
+  const q=$('q').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const v=id=>$(id).value;
+  const mo=+v('f-o'),mi=+v('f-i'),mc=+v('f-c');
+  let list=[...cards.values()].filter(c=>
+    (!v('f-client')||c.client===v('f-client'))&&(!v('f-voice')||c.voice===v('f-voice'))&&
+    (!v('f-pillar')||c.pillar===v('f-pillar'))&&(!v('f-asset')||c.asset?.type===v('f-asset')||c.asset?.alt===v('f-asset'))&&
+    (!v('f-channel')||(c.channels||[]).includes(v('f-channel')))&&
+    (v('f-status')===''?true:v('f-status')==='open'?isOpen(c):c.status===v('f-status'))&&
+    eff(c,'originality')>=mo&&eff(c,'icp')>=mi&&eff(c,'completeness')>=mc&&
+    (!$('f-need').checked||needs(c))&&(!$('f-time').checked||c.timing?.kind==='timely')&&
+    q.every(t=>hay(c).includes(t)));
+  const s=v('sort');
+  const by={total:c=>-total(c)*10-eff(c,'completeness'),ready:c=>-eff(c,'completeness')*10-total(c),o:c=>-eff(c,'originality')*10-total(c),
+    i:c=>-eff(c,'icp')*10-total(c),signal:c=>-(c.signal?.mentions||0)*10-total(c),new:c=>-Date.parse(c.created||0)||0,
+    useby:c=>c.timing?.use_by?Date.parse(c.timing.use_by):9e15};
+  list.sort((a,b)=>by[s](a)-by[s](b)||String(a.id).localeCompare(b.id));
+  return list;
+}
+
+function cell(c,d,lab){
+  const n=eff(c,d),o=Number.isFinite(c.override?.[d]);
+  return `<div class="s${o?' o':''}" style="background:${SC[n]||'#555'}" title="${esc(DIM[d])}${o?' (team override)':''}"><small>${lab}</small><b>${n||'–'}</b></div>`;
+}
+function cardHtml(c){
+  const nq=(c.questions||[]).filter(q=>q.status!=='answered').length;
+  const flags=(c.sensitivity?.flags||[]).map(f=>`<span class="chip flag">${esc(FLAG[f]||f)}</span>`).join('');
+  const time=c.timing?.kind==='timely'?`<span class="chip time">Use by ${fmtDate(c.timing.use_by)||'soon'}</span>`:'';
+  return `<button class="c" type="button" data-id="${esc(c.id)}">
+    <div class="meta"><span>${esc(c.client)}</span><span>${esc(c.voice)}</span>${c.legacy_id?`<span>${esc(c.legacy_id)}</span>`:''}</div>
+    <h3>${esc(c.title)}</h3>
+    <div class="chips"><span class="chip">${esc(c.pillar||'No pillar')}</span>${c.asset?.type?`<span class="chip">${esc(c.asset.type)}</span>`:''}${(c.channels||[]).map(ch=>`<span class="chip">${ch==='newsletter'?'Newsletter':'LinkedIn'}</span>`).join('')}<span class="chip st">${esc(c.status||'new')}</span>${time}${flags}</div>
+    <div class="sc">${cell(c,'originality','Original')}${cell(c,'icp','ICP fit')}${cell(c,'completeness','Complete')}</div>
+    <div class="foot"><span>${c.signal?.mentions||1} source${(c.signal?.mentions||1)>1?'s':''} · ${(c.quotes||[]).length} quote${(c.quotes||[]).length===1?'':'s'}</span>${nq?`<span class="need">${nq} question${nq>1?'s':''} for client</span>`:'<span>No open questions</span>'}</div>
+  </button>`;
+}
+
+function render(){
+  const list=filtered();
+  const all=[...cards.values()],open=all.filter(isOpen);
+  const clients=new Set(all.map(c=>c.client)).size;
+  $('stats').innerHTML=loaded?`<b>${open.length}</b> open ideas across <b>${clients}</b> client${clients===1?'':'s'} · <b>${open.filter(c=>eff(c,'originality')>=4&&eff(c,'icp')>=4&&eff(c,'completeness')>=4).length}</b> ready to write · <b>${open.filter(needs).length}</b> need client input`:'Loading ideas…';
+  $('count').textContent=loaded?`${list.length} idea${list.length===1?'':'s'} shown`:'';
+  $('grid').innerHTML=list.slice(0,shown).map(cardHtml).join('');
+  $('morewrap').hidden=list.length<=shown;
+  const none=loaded&&!list.length;
+  $('empty').hidden=!none;
+  if(none&&all.length){$('emptyT').textContent='No ideas match';$('emptyP').textContent='Try fewer words or clear the filters.';}
+  else if(none){$('emptyT').textContent='No ideas yet';$('emptyP').textContent="The nightly second-brain miner adds idea cards here as it reads each client's brain. Once the first run finishes, every idea shows up as a card you can search, filter and score.";}
+}
+
+/* ---------- detail ---------- */
+async function names(ids){
+  if(!user||!ids.length)return{};
+  try{return await user.profiles(ids)}catch(e){return{}}
+}
+async function detail(id){
+  const c=cards.get(id);
+  if(!c){closeD();return}
+  openId=id;
+  const ids=[...new Set([c.updated_by_id,c.override?.by_id,...(c.log||[]).map(l=>l.by_id)].filter(Boolean))];
+  const ps=await names(ids);
+  const who=(name,uid)=>uid?(ps[uid]?.name||'A teammate'):(name||'');
+  $('dmeta').innerHTML=`<span>${esc(c.client)}</span><span>${esc(c.voice)}</span><span>${esc(c.id)}</span>`;
+  const bigs=Object.keys(DIM).map(d=>{
+    const m=c.scores?.[d]||{},o=c.override?.[d],n=eff(c,d);
+    return `<div class="bs" style="background:${SC[n]||'#555'}"><div class="l">${DIM[d]}</div><div class="n">${n||'–'}</div><p>${esc(m.why||'')}</p>${Number.isFinite(o)?`<div class="was">Team override · model said ${esc(m.score)}</div>`:''}</div>`}).join('');
+  const qs=(c.questions||[]).map((q,i)=>`<div class="q${q.status==='answered'?' ans':''}">
+      <span class="dimtag" style="background:${SC[eff(c,q.dim)]||'#999'}">${esc(DIM[q.dim]||q.dim||'Question')}</span>
+      <p class="qt">${esc(q.q)}</p>${q.why?`<p class="why">${esc(q.why)}</p>`:''}
+      <textarea id="qa-${i}" aria-label="Client's answer or notes">${esc(q.answer||'')}</textarea>
+      <div class="qrow"><button class="btn" type="button" data-qsave="${i}">Save answer</button><button class="btn" type="button" data-qtog="${i}">${q.status==='answered'?'Reopen':'Mark answered'}</button></div></div>`).join('')||'<p class="log">No questions: every score is 4 or higher.</p>';
+  const quotes=(c.quotes||[]).map(q=>`<blockquote><p>“${esc(q.text)}”</p><cite>${esc(q.speaker)}${q.at?' · '+esc(q.at):''}${q.file?' · '+esc(q.file):''}</cite></blockquote>`).join('')||'<p class="log">No quotes yet.</p>';
+  const facts=(c.facts||[]).length?`<ul class="plain">${c.facts.map(f=>`<li>${esc(f.text)}${f.file?` <span class="log">(${esc(f.file)})</span>`:''}</li>`).join('')}</ul>`:'<p class="log">None recorded.</p>';
+  const srcs=(c.sources||[]).map(s=>`<li class="src">${href(s.url)?`<a href="${href(s.url)}" target="_blank" rel="noopener">${esc(s.file)}</a>`:esc(s.file)} <span class="log">· ${esc(s.kind||'')} · ${fmtDate(s.date)} · grade ${esc(s.grade||'?')}</span></li>`).join('');
+  const links=(c.links||[]).filter(l=>href(l.url)).map(l=>`<li><a href="${href(l.url)}" target="_blank" rel="noopener">${esc(l.label||l.url)}</a></li>`).join('');
+  const perf=c.performance?.engagements!=null?`<dl class="kv"><dt>Posted</dt><dd>${href(c.performance.url)?`<a href="${href(c.performance.url)}" target="_blank" rel="noopener">${fmtDate(c.performance.posted)||'Link'}</a>`:fmtDate(c.performance.posted)}</dd><dt>Engagements</dt><dd>${esc(c.performance.engagements)} (typical ${esc(c.performance.typical??'?')}${c.performance.multiple?`, ${esc(Number(c.performance.multiple).toFixed(1))}x`:''})</dd><dt>As of</dt><dd>${fmtDate(c.performance.as_of)}</dd></dl>`:'';
+  const ovSel=d=>`<label>${DIM[d]} override<select id="ov-${d}"><option value="">Model score (${esc(c.scores?.[d]?.score??'–')})</option>${[1,2,3,4,5].map(n=>`<option value="${n}"${c.override?.[d]===n?' selected':''}>${n}</option>`).join('')}</select></label>`;
+  $('dbody').innerHTML=`
+    <section><h2 id="dtitle">${esc(c.title)}</h2><p class="angle">${esc(c.angle||'')}</p></section>
+    <section class="big">${bigs}</section>
+    <section><h4>Questions to raise the score</h4>${qs}<div class="qrow"><button class="btn" type="button" id="addq">Add a question</button></div></section>
+    <section><h4>Make it</h4><dl class="kv">
+      <dt>Asset</dt><dd>${esc(c.asset?.type||'–')}${c.asset?.alt?` (or ${esc(c.asset.alt)})`:''}${c.asset?.why?`<br><span class="log">${esc(c.asset.why)}</span>`:''}</dd>
+      <dt>Pillar</dt><dd>${esc(c.pillar||'–')}</dd>
+      <dt>Channels</dt><dd>${(c.channels||[]).map(x=>x==='newsletter'?'Newsletter':'LinkedIn').join(', ')||'–'}</dd>
+      <dt>Topics</dt><dd>${esc((c.topics||[]).join(', '))||'–'}</dd>
+      <dt>Timing</dt><dd>${c.timing?.kind==='timely'?`Time-sensitive, use by ${fmtDate(c.timing.use_by)||'?'}`:'Evergreen'}${c.timing?.note?`<br><span class="log">${esc(c.timing.note)}</span>`:''}</dd>
+      <dt>Sensitivity</dt><dd>${(c.sensitivity?.flags||[]).map(f=>esc(FLAG[f]||f)).join(', ')||'Clear'}${c.sensitivity?.note?`<br><span class="log">${esc(c.sensitivity.note)}</span>`:''}</dd>
+      <dt>Signal</dt><dd>${c.signal?.mentions||1} brain file${(c.signal?.mentions||1)>1?'s':''}${c.signal?.note?`<br><span class="log">${esc(c.signal.note)}</span>`:''}</dd>
+      ${c.draft?.id?`<dt>Draft</dt><dd>${href(c.draft.url)?`<a href="${href(c.draft.url)}" target="_blank" rel="noopener">Demandbird #${esc(c.draft.id)}</a>`:'Demandbird #'+esc(c.draft.id)}${c.draft.state?' · '+esc(c.draft.state):''}</dd>`:''}
+    </dl></section>
+    <section><h4>What they said</h4>${quotes}</section>
+    <section><h4>Facts to use</h4>${facts}</section>
+    <section><h4>Sources</h4><ul class="plain">${srcs||'<li>None</li>'}</ul>${links?`<h4 style="margin-top:12px">Links</h4><ul class="plain">${links}</ul>`:''}</section>
+    ${perf?`<section><h4>Performance</h4>${perf}</section>`:''}
+    <section><h4>Team</h4><div class="edit">
+      <label>Status<select id="e-status">${STATUSES.map(s=>`<option${s===(c.status||'new')?' selected':''}>${s}</option>`).join('')}</select></label>
+      ${ovSel('originality')}${ovSel('icp')}${ovSel('completeness')}
+    </div>
+    <label style="display:block;margin-top:10px;font-size:14px;color:var(--mute)">Kill reason (when killed)<input id="kill" style="width:100%" value="${esc(c.kill_reason||'')}"></label>
+    <label style="display:block;margin-top:10px;font-size:14px;color:var(--mute)">Team notes<textarea id="notes">${esc(c.team_notes||'')}</textarea></label>
+    <div class="qrow"><button class="btn pri" type="button" id="esave">Save changes</button><span id="emsg" class="saved" role="status"></span></div></section>
+    <section><h4>History</h4><ul class="plain log">${(c.log||[]).slice().reverse().map(l=>`<li>${fmtDate(l.at)} · ${esc(who(l.by,l.by_id))}: ${esc(l.what)}</li>`).join('')||'<li>No changes yet.</li>'}</ul></section>`;
+  $('dlg').classList.add('on');$('dlg').setAttribute('aria-hidden','false');
+  if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);
+  $('close').focus();
+}
+function closeD(){
+  openId=null;$('dlg').classList.remove('on');$('dlg').setAttribute('aria-hidden','true');
+  if(location.hash)history.replaceState(null,'',location.pathname+location.search);
+}
+
+let writing=false;
+async function save(id,patch,what){
+  if(!db){$('note').textContent='Saving is not available in this view.';return false}
+  if(writing)return false;writing=true;
+  const c=cards.get(id);
+  const log=[...(c.log||[]),{at:new Date().toISOString(),by:myId?'':'Teammate',by_id:myId||null,what}].slice(-20);
+  try{
+    await db.doc('cards/'+id).update({...patch,updated:new Date().toISOString(),updated_by:'app',updated_by_id:myId||null,log});
+    return true;
+  }catch(e){
+    const msg=e?.code==='invalid_argument'?'You can view but not edit this bank. Ask the owner for Contributor access.':'Could not save. Try again in a moment.';
+    $('note').textContent=msg;if($('emsg')){$('emsg').textContent=msg;$('emsg').className='err'}
+    return false;
+  }finally{writing=false}
+}
+
+$('dbody').addEventListener('click',async e=>{
+  const c=cards.get(openId);if(!c)return;
+  const qs=e.target.closest('[data-qsave]'),qt=e.target.closest('[data-qtog]');
+  if(qs||qt){
+    const i=+(qs||qt).dataset[qs?'qsave':'qtog'];
+    const list=(c.questions||[]).map(q=>({...q}));
+    list[i].answer=$('qa-'+i).value.trim();
+    if(qt)list[i].status=list[i].status==='answered'?'open':'answered';
+    else if(list[i].answer&&list[i].status!=='answered')list[i].status='answered';
+    if(await save(openId,{questions:list},`${qt?(list[i].status==='answered'?'marked answered':'reopened'):'answered'}: "${list[i].q.slice(0,60)}"`))$('note').textContent='Saved. Re-score the card once the answer is in the brain.';
+  }
+  if(e.target.id==='addq'){
+    const box=document.createElement('div');box.className='q';
+    box.innerHTML=`<label style="font-size:14px;color:var(--mute)">Which score should it raise?<select id="nq-dim" class="btn" style="display:block;margin:4px 0 8px">${Object.keys(DIM).map(d=>`<option value="${d}">${DIM[d]}</option>`).join('')}</select></label><textarea id="nq-q" aria-label="New question"></textarea><div class="qrow"><button class="btn pri" type="button" id="nq-save">Add question</button></div>`;
+    e.target.closest('.qrow').before(box);$('nq-q').focus();e.target.remove();
+  }
+  if(e.target.id==='nq-save'){
+    const q=$('nq-q').value.trim();if(!q)return;
+    const list=[...(c.questions||[]),{dim:$('nq-dim').value,q,why:'Added by the team',status:'open'}];
+    await save(openId,{questions:list},'added a question');
+  }
+  if(e.target.id==='esave'){
+    const patch={},changes=[];
+    const st=$('e-status').value;if(st!==(c.status||'new')){patch.status=st;changes.push('status '+(c.status||'new')+' → '+st)}
+    const kr=$('kill').value.trim();if(kr!==(c.kill_reason||'')){patch.kill_reason=kr;changes.push('kill reason')}
+    const nt=$('notes').value.trim();if(nt!==(c.team_notes||'')){patch.team_notes=nt;changes.push('notes')}
+    const ov={...(c.override||{})};let ovc=false;
+    for(const d of Object.keys(DIM)){const v=$('ov-'+d).value,n=v?+v:null;if((ov[d]??null)!==n){ov[d]=n;ovc=true;changes.push(DIM[d]+' override '+(n??'cleared'))}}
+    if(ovc){ov.by_id=myId||null;ov.at=new Date().toISOString();patch.override=ov}
+    if(!changes.length){$('emsg').textContent='Nothing changed.';return}
+    if(await save(openId,patch,changes.join('; '))){$('emsg').className='saved';$('emsg').textContent='Saved.'}
+  }
+});
+
+/* ---------- csv ---------- */
+function csv(){
+  const rows=filtered(),q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const head=['id','client','voice','title','angle','pillar','channels','asset','asset_alt','originality','icp_fit','completeness','open_questions','status','timing','use_by','flags','mentions','main_source','source_url','legacy_id'];
+  const body=rows.map(c=>[c.id,c.client,c.voice,c.title,c.angle,c.pillar,(c.channels||[]).join('|'),c.asset?.type,c.asset?.alt,eff(c,'originality'),eff(c,'icp'),eff(c,'completeness'),
+    (c.questions||[]).filter(x=>x.status!=='answered').map(x=>x.q).join(' | '),c.status,c.timing?.kind,c.timing?.use_by,(c.sensitivity?.flags||[]).join('|'),c.signal?.mentions,c.sources?.[0]?.file,c.sources?.[0]?.url,c.legacy_id].map(q).join(','));
+  return [head.join(','),...body].join('\n');
+}
+$('csv').addEventListener('click',async()=>{
+  const data=csv(),name='idea-bank-'+today()+'.csv';
+  try{const dl=await claude.use('downloads');if(dl){await dl.save({filename:name,data});return}}catch(e){}
+  try{await navigator.clipboard.writeText(data);$('note').textContent='CSV copied to the clipboard.'}catch(e){$('note').textContent='Export is not available in this view.'}
+});
+
+/* ---------- wiring ---------- */
+let t;
+$('q').addEventListener('input',()=>{clearTimeout(t);t=setTimeout(()=>{shown=PAGE;render()},120)});
+$('filters').addEventListener('change',e=>{if(e.target.id==='f-client')refreshFilters();shown=PAGE;render();remember()});
+$('reset').addEventListener('click',()=>{for(const s of document.querySelectorAll('#filters select'))s.selectedIndex=0;$('f-need').checked=$('f-time').checked=false;$('q').value='';refreshFilters();shown=PAGE;render();remember()});
+$('more').addEventListener('click',()=>{shown+=PAGE;render()});
+$('grid').addEventListener('click',e=>{const b=e.target.closest('.c');if(b)detail(b.dataset.id)});
+$('scrim').addEventListener('click',closeD);$('close').addEventListener('click',closeD);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&openId)closeD();if(e.key==='/'&&document.activeElement.tagName!=='INPUT'&&document.activeElement.tagName!=='TEXTAREA'){e.preventDefault();$('q').focus()}});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&cards.has(h))detail(h);else if(!h&&openId)closeD()});
+const FKEYS=['f-client','f-voice','f-pillar','f-asset','f-channel','f-status','f-o','f-i','f-c','sort'];
+function remember(){try{localStorage.setItem('ib-filters',JSON.stringify({...Object.fromEntries(FKEYS.map(k=>[k,$(k).value])),need:$('f-need').checked,time:$('f-time').checked}))}catch(e){}}
+function restore(){try{const s=JSON.parse(localStorage.getItem('ib-filters')||'{}');for(const k of FKEYS)if(s[k]!=null){const el=$(k);if([...el.options].some(o=>o.value===s[k]))el.value=s[k]}$('f-need').checked=!!s.need;$('f-time').checked=!!s.time}catch(e){}}
+
+render();
+(async()=>{
+  const timer=setTimeout(()=>{if(!loaded)$('stats').textContent='The idea bank cannot be reached yet. It will appear when the connection returns.'},10000);
+  try{user=await claude.use('user');myId=user?await user.id():null}catch(e){}
+  db=await claude.use('db').catch(()=>null);
+  if(!db){clearTimeout(timer);loaded=true;$('stats').textContent='Sign in to claude.ai to see the idea bank.';render();return}
+  db.collection('cards').onSnapshot(snap=>{
+    for(const ch of snap.docChanges()){
+      if(ch.type==='removed')cards.delete(ch.doc.id);
+      else cards.set(ch.doc.id,{...ch.doc.data(),id:ch.doc.id});
+    }
+    if(!snap.metadata.fromCache){clearTimeout(timer);loaded=true}
+    else if(cards.size)loaded=true;
+    const first=$('f-client').options.length<=1;
+    refreshFilters();if(first)restore();render();
+    const h=location.hash.slice(1);
+    if(openId&&cards.has(openId)){const a=document.activeElement;if(!a||!$('dlg').contains(a)||a.id==='close')detail(openId)}
+    else if(!openId&&h&&cards.has(h))detail(h);
+  },e=>{clearTimeout(timer);loaded=true;$('stats').textContent='The idea bank could not load. Reopen the page to try again.';render()});
+})();
+}
+</script>
+</body>
+</html>
