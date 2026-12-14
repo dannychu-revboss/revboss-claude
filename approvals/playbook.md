@@ -36,7 +36,12 @@ reply goes by text or email.
    `rejected` and `done` posts.
 3. For each kept post call `get_post` for full copy, `scheduled_at`, and media
    URLs. Download each image into `data/<client>/media/<postId>-<n>.<ext>`
-   (`curl -sSfL -o …`). Only JPEG, PNG, GIF and WebP.
+   (`curl -sSfL -o …`). Images: JPEG, PNG, GIF, WebP. Videos (MP4) are
+   usually 80 MB+, over the 32 MB publish limit, so shrink them:
+   `ffmpeg -i in.mp4 -map 0:v:0 -map 0:a:0? -vf scale=854:-2 -c:v libx264 -crf 28 -c:a aac -b:a 96k -movflags +faststart out.mp4`
+   (about 3.5 MB for 2 minutes). PDFs (carousels) can't be shown: leave them
+   out of `media` and say so in the client's `teamNote` only if Cortez asks.
+   Media is not committed (`.gitignore`). It's re-downloaded on every refresh.
 4. Write `data/<client>.json`:
    ```json
    {
