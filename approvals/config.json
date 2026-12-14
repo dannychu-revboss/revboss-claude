@@ -1,0 +1,17 @@
+{
+  "contact": {
+    "name": "Cortez",
+    "email": "cortez@revboss.com",
+    "sms": ""
+  },
+  "approveLeadBusinessDays": 2,
+  "clients": {
+    "justfund": {
+      "name": "JustFund",
+      "workspaceId": 453,
+      "greetName": "Iara",
+      "approvers": ["Iara Peng", "kbranch"],
+      "artifactSlug": ""
+    }
+  }
+}
