@@ -41,3 +41,11 @@ JustFund (Iara Peng), 2026-12-14: 22 cards from ten A/B brain files (founder voi
 content sync, January interview run sheet, four Reset newsletters, the Jen Ching Reset
 conversation, the Ashley Lukens interview, the HouseUS case study). Each card maps to its
 old `_idea-bank.md` row where there is one (`legacy_id`).
+
+## Next version: the Idea Bank service
+
+`server/` holds the spec-driven rebuild: PostgreSQL with per-client row-level security,
+evidence-checked ideas, post-history usage checks and copyable briefs. It is local-only for now
+and runs on synthetic data, and it does not touch the artifact or its cards. See
+`docs/idea-bank-audit.md` (audit and plan) and `docs/idea-bank-progress.md` (status, commands,
+walkthrough).
