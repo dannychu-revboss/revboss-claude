@@ -21,7 +21,9 @@ its Share menu; teammates need **Contributor** access to edit cards.
 |---|---|
 | `RUBRIC.md` | Card schema and the scoring rubric. The single source of truth. |
 | `MINER-STEP-4C.md` | Drop-in Step 4c for `client-brain-miner`: nightly card creation and re-scoring, Sunday performance loop, snapshot backup, monthly calibration. |
-| `app/index.html` | The app. Publish with `publish_files` to the slug above; it declares `db`, `user` (profile) and `downloads`. |
+| `app/src.html` | The app source (search-first, RevBoss brand). Edit this, then run `python3 tools/build_app.py`. |
+| `app/index.html` | Built app (logo inlined). Publish with `publish_files` to the slug above; it declares `db`, `user` (profile) and `downloads`. |
+| `app/logo.svg` | RevBoss logo, inlined by the build. |
 | `tools/validate_cards.py` | Checks cards against the rubric before they are loaded. |
 
 ## Data

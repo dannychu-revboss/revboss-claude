@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Content idea bank</title>
+<meta name="claude:search" content="A search-first bank of content ideas for LinkedIn posts and newsletters. Type to search every idea, quote, source and client question; results appear instantly as a compact list with three 1 to 5 scores, and the matching quote shown under each. Open an idea beside the list to see its angle, scores, questions, quotes and sources, and edit its status. Like a swipe file, content backlog or editorial search.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1628);--ink:light-dark(#33312e,#ece9e4);--navy:light-dark(#0b2367,#c9d4ff);--mute:light-dark(#807a73,#9d978f);
+--panel:light-dark(#fff4e5,#18213a);--rule:light-dark(#f0e6d8,#26304d);--hover:light-dark(#fffaf3,#141d33);--sel:light-dark(#fff4e5,#1c2746);
+--or:#ff920a;--ort:light-dark(#aa6107,#ffb35c);--link:light-dark(#1545cd,#8ea8ff);
+--g:light-dark(#d6f6f8,#0c3b3e);--gt:light-dark(#005a60,#7fe9ef);--y:light-dark(#ffe9ce,#3d2c10);--yt:light-dark(#8a4f05,#ffc77a);--r:light-dark(#ffe0da,#40171a);--rt:light-dark(#a3271b,#ff9c90)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Commissioner,"Helvetica Neue",Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--link)}
+:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+mark{background:var(--y);color:inherit;border-radius:2px;padding:0 1px}
+.wrap{max-width:1320px;margin:0 auto;padding:0 max(3vw,16px)}
+/* top */
+.top{display:flex;align-items:center;gap:14px;padding:14px 0 0}
+.logo{height:20px;width:auto;color:var(--ink);flex:none}
+.top .name{font-weight:800;color:var(--navy);font-size:15px;border-left:1px solid var(--rule);padding-left:14px}
+.top .sp{flex:1}
+.lnk{background:none;border:0;color:var(--mute);font-size:14px;padding:10px 6px;min-height:44px}
+.lnk:hover{color:var(--ink)}
+/* search */
+.hero{padding:clamp(18px,4vw,40px) 0 10px}
+.sbox{position:relative}
+#q{width:100%;height:60px;border-radius:14px;border:1.5px solid var(--rule);background:var(--bg);padding:0 64px 0 52px;font-size:19px;box-shadow:0 1px 2px rgb(0 0 0/.04),0 6px 24px -12px rgb(11 35 103/.18)}
+#q:focus{outline:none;border-color:var(--or)}
+#q::placeholder{color:var(--mute)}
+.sbox svg{position:absolute;left:18px;top:20px;width:20px;height:20px;stroke:var(--mute)}
+@media(max-width:600px){.kbd{display:none}}
+.kbd{position:absolute;right:16px;top:19px;font-size:12px;color:var(--mute);border:1px solid var(--rule);border-radius:6px;padding:1px 7px}
+.qk{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.qk select,.chip{height:38px;border-radius:99px;border:1px solid var(--rule);background:var(--bg);padding:0 14px;font-size:14px}
+.qk select{padding-right:8px}
+.chip[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:var(--bg)}
+.chip:hover,.qk select:hover{border-color:var(--mute)}
+.qk .sp{flex:1}
+.count{font-size:14px;color:var(--mute)}
+/* split */
+.split{display:grid;grid-template-columns:minmax(0,1fr);gap:0;padding-bottom:40px}
+@media(min-width:1000px){.split.has{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px}}
+ol{list-style:none;margin:6px 0 0;padding:0}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;padding:13px 10px;border-bottom:1px solid var(--rule);border-radius:8px;cursor:pointer}
+.row:hover{background:var(--hover)}
+.row[aria-selected=true]{background:var(--sel)}
+.sc{display:flex;gap:4px;padding-top:2px}
+.d{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font-weight:800;font-size:13px}
+.s5,.s4{background:var(--g);color:var(--gt)}.s3{background:var(--y);color:var(--yt)}.s2,.s1{background:var(--r);color:var(--rt)}.s0{background:var(--rule);color:var(--mute)}
+.t{font-weight:700;color:var(--navy);font-size:16px;line-height:1.3}
+.m{grid-column:2;font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:2px 10px}
+.m .q{color:var(--ort);font-weight:700}
+.m .f{color:var(--rt)}
+.snip{grid-column:2;font-size:14px;color:var(--ink);margin:2px 0 0;border-left:2px solid var(--or);padding-left:9px}
+.snip small{color:var(--mute)}
+.more{margin:14px auto 0;display:block}
+.btn{height:40px;border-radius:10px;border:1px solid var(--rule);background:var(--bg);padding:0 14px;font-size:14px}
+.btn.pri{background:var(--navy);border-color:var(--navy);color:var(--bg);font-weight:700}
+.btn:hover{border-color:var(--mute)}
+.empty{padding:48px 8px;text-align:center;color:var(--mute)}
+.empty b{display:block;color:var(--navy);font-size:20px;margin-bottom:6px}
+/* detail */
+#det{display:none}
+.has #det{display:block}
+@media(min-width:1000px){#det{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto;border:1px solid var(--rule);border-radius:16px;padding:22px 24px;margin-top:6px}}
+@media(max-width:999.98px){#det{position:fixed;inset:0;z-index:5;background:var(--bg);overflow-y:auto;padding:16px max(4vw,16px) 40px}}
+.dh{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:13px;color:var(--mute)}
+#det h2{font-size:clamp(22px,2.4vw,28px);line-height:1.15;color:var(--navy);font-weight:800;margin:10px 0 8px}
+.ang{margin:0 0 16px;font-size:15.5px}
+.scs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:18px}
+.bx{border-radius:12px;padding:10px 12px}
+.bx .n{font-size:26px;font-weight:800;line-height:1}
+.bx .l{font-size:12px;font-weight:700;margin-bottom:4px}
+.bx p{margin:5px 0 0;font-size:13px;line-height:1.35}
+@media(max-width:520px){.scs{grid-template-columns:1fr}}
+h4{margin:20px 0 8px;font-size:12px;font-weight:800;color:var(--navy);letter-spacing:.02em}
+.qq{background:var(--panel);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.qq .w{font-size:13px;color:var(--mute);margin:2px 0 0}
+.qq .tag{font-size:11.5px;font-weight:800;color:var(--ort)}
+.qq.ok{opacity:.6}
+.qq textarea{width:100%;min-height:52px;margin-top:8px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);padding:7px 9px;font-size:16px}
+.qq .r{display:flex;gap:6px;margin-top:6px}
+.qq .r .btn{height:34px;font-size:13px}
+blockquote{margin:0 0 10px;padding:0 0 0 12px;border-left:3px solid var(--or)}
+blockquote p{margin:0}
+cite{font-style:normal;font-size:12.5px;color:var(--mute)}
+.kv{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:5px 12px;font-size:14px;margin:0}
+.kv dt{color:var(--mute)}.kv dd{margin:0}
+ul.pl{margin:0;padding-left:18px;font-size:14px}ul.pl li{margin-bottom:4px}
+details.ed{margin-top:22px;border-top:1px solid var(--rule);padding-top:12px}
+details.ed summary{cursor:pointer;font-weight:700;color:var(--navy);min-height:32px}
+.eg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:10px 0}
+.eg label,.fl{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--mute)}
+.eg select,.fl input,.fl textarea{height:40px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);padding:0 8px;font-size:16px;color:var(--ink)}
+.fl textarea{height:auto;min-height:70px;padding:7px 9px}
+.fl{margin-bottom:8px}
+.msg{font-size:13px;color:var(--gt);margin-left:8px}
+.msg.err{color:var(--rt)}
+.log{font-size:13px;color:var(--mute)}
+@media(prefers-reduced-motion:no-preference){.row{transition:background .1s}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">{{LOGO}}<span class="name">Content idea bank</span><span class="sp"></span><button class="lnk" id="csv" type="button">Export CSV</button></div>
+  <div class="hero">
+    <div class="sbox">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Search ideas, quotes, sources, questions…" aria-label="Search ideas" autocomplete="off" autofocus>
+      <span class="kbd" aria-hidden="true">/</span>
+    </div>
+    <div class="qk">
+      <select id="f-client" aria-label="Client"><option value="">All clients</option></select>
+      <button class="chip" type="button" id="c-ready" aria-pressed="false">Ready to write</button>
+      <button class="chip" type="button" id="c-need" aria-pressed="false">Needs client input</button>
+      <button class="chip" type="button" id="c-time" aria-pressed="false">Time-sensitive</button>
+      <select id="f-asset" aria-label="Asset type"><option value="">Any format</option></select>
+      <select id="sort" aria-label="Sort"><option value="total">Best first</option><option value="ready">Closest to ready</option><option value="o">Most original</option><option value="i">Best ICP fit</option><option value="new">Newest</option></select>
+      <span class="sp"></span><span class="count" id="count" role="status">Loading…</span>
+    </div>
+  </div>
+  <div class="split" id="split">
+    <div><ol id="list" role="listbox" aria-label="Ideas"></ol><button class="btn more" id="more" type="button" hidden>Show more</button><div class="empty" id="empty" hidden></div></div>
+    <aside id="det" aria-label="Idea detail"></aside>
+  </div>
+</div>
+<script>
+{
+const $=s=>document.getElementById(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const href=u=>typeof u==='string'&&u.startsWith('https://')?esc(u):'';
+const DIM={originality:'Originality',icp:'ICP fit',completeness:'Completeness'};
+const STATUSES=['new','proposed','on-board','picked','drafted','posted','killed'];
+const FLAG={named_client:'Named client',third_party:'Third-party story',numbers_check:'Check numbers',confidential:'Confidential',client_said_no:'Client pushed back'};
+const PAGE=80;
+let db=null,user=null,myId=null,cards=new Map(),shown=PAGE,openId=null,sel=0,list=[],loaded=false,terms=[],rx=[];
+const wre=t=>new RegExp('(?<![\\p{L}\\p{N}])'+t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'iu');
+const tog={ready:false,need:false,time:false};
+
+const eff=(c,d)=>{const o=c.override?.[d];return Number.isFinite(o)?o:(c.scores?.[d]?.score??0)};
+const total=c=>eff(c,'originality')+eff(c,'icp')+eff(c,'completeness');
+const openQ=c=>(c.questions||[]).filter(q=>q.status!=='answered');
+const ready=c=>eff(c,'originality')>=4&&eff(c,'icp')>=4&&eff(c,'completeness')>=4;
+const isOpen=c=>!['posted','killed'].includes(c.status);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmt=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s||'');return m?new Date(+m[1],+m[2]-1,+m[3]).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):''};
+const hl=s=>{let h=esc(s);rx.forEach((r,i)=>{if(!/[&<>"']/.test(terms[i]))h=h.replace(new RegExp(r.source,'giu'),'<mark>$&</mark>')});return h};
+
+/* search index: weighted fields so title hits rank first */
+function idx(c){
+  if(c._i)return c._i;
+  return c._i={
+    t:[c.title,c.legacy_id,c.id].join(' ').toLowerCase(),
+    m:[c.client,c.voice,c.pillar,c.asset?.type,c.asset?.alt,(c.topics||[]).join(' '),c.status].join(' ').toLowerCase(),
+    b:[c.angle,c.team_notes,...(c.quotes||[]).map(q=>q.text+' '+q.speaker),...(c.facts||[]).map(f=>f.text),...(c.questions||[]).map(q=>q.q+' '+(q.answer||'')),...(c.sources||[]).map(s=>s.file),...(c.links||[]).map(l=>l.label)].join(' \u2022 ').toLowerCase()};
+}
+function score(c){
+  if(!terms.length)return 0;
+  const x=idx(c);let s=0;
+  for(const r of rx){const a=r.test(x.t)?6:0,b=r.test(x.m)?3:0,d=r.test(x.b)?1:0;if(!(a||b||d))return -1;s+=a+b+d}
+  return s;
+}
+function snippet(c){
+  if(!terms.length)return '';
+  const r=rx.find(r=>!r.test(idx(c).t))||rx[0];
+  const pools=[...(c.quotes||[]).map(q=>[q.text,q.speaker]),...(c.questions||[]).map(q=>[q.q,'Question for client']),...(c.facts||[]).map(f=>[f.text,'Fact']),[c.angle,'Angle']];
+  for(const [txt,who] of pools){
+    const i=(txt||'').search(r);if(i<0)continue;
+    const a=Math.max(0,i-60),b=Math.min(txt.length,i+90);
+    return `<p class="snip">${a?'…':''}${hl(txt.slice(a,b))}${b<txt.length?'…':''} <small>· ${esc(who)}</small></p>`;
+  }
+  return '';
+}
+
+function fill(id,vals,label){const el=$(id),cur=el.value;el.innerHTML=`<option value="">${label}</option>`+vals.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');if(vals.includes(cur))el.value=cur}
+function refreshFilters(){
+  const all=[...cards.values()],u=f=>[...new Set(all.flatMap(f).filter(Boolean))].sort();
+  fill('f-client',u(c=>[c.client]),'All clients');fill('f-asset',u(c=>[c.asset?.type]),'Any format');
+}
+function compute(){
+  terms=$('q').value.trim().toLowerCase().split(/\s+/).filter(Boolean);rx=terms.map(wre);
+  const cl=$('f-client').value,as=$('f-asset').value,so=$('sort').value;
+  const out=[];
+  for(const c of cards.values()){
+    if(!isOpen(c)&&!terms.length)continue;
+    if(cl&&c.client!==cl||as&&c.asset?.type!==as)continue;
+    if(tog.ready&&!ready(c)||tog.need&&!openQ(c).length||tog.time&&c.timing?.kind!=='timely')continue;
+    const s=score(c);if(s<0)continue;
+    out.push([s,c]);
+  }
+  const k={total:c=>total(c)*10+eff(c,'completeness'),ready:c=>eff(c,'completeness')*10+total(c),o:c=>eff(c,'originality')*10+total(c),i:c=>eff(c,'icp')*10+total(c),new:c=>Date.parse(c.created||0)||0};
+  out.sort((a,b)=>(b[0]-a[0])||(k[so](b[1])-k[so](a[1]))||String(a[1].id).localeCompare(b[1].id));
+  list=out.map(x=>x[1]);
+}
+const dots=c=>['originality','icp','completeness'].map(d=>{const n=eff(c,d);return `<span class="d s${n}" title="${DIM[d]} ${n}">${n||'–'}</span>`}).join('');
+function rowHtml(c,i){
+  const nq=openQ(c).length,fl=(c.sensitivity?.flags||[]).length;
+  return `<li class="row" role="option" id="r-${esc(c.id)}" data-i="${i}" aria-selected="${i===sel}">
+    <span class="sc" aria-label="Scores">${dots(c)}</span>
+    <span class="t">${hl(c.title)}</span>
+    <span class="m"><span>${esc(c.client)}</span><span>${esc(c.pillar||'')}</span><span>${esc(c.asset?.type||'')}</span>${c.status&&c.status!=='new'?`<span>${esc(c.status)}</span>`:''}${c.timing?.kind==='timely'?`<span>use by ${esc(fmt(c.timing.use_by))}</span>`:''}${nq?`<span class="q">${nq} question${nq>1?'s':''}</span>`:''}${fl?`<span class="f">${fl} flag${fl>1?'s':''}</span>`:''}</span>
+    ${snippet(c)}</li>`;
+}
+function render(){
+  compute();
+  if(sel>=list.length)sel=Math.max(0,list.length-1);
+  $('list').innerHTML=list.slice(0,shown).map(rowHtml).join('');
+  $('more').hidden=list.length<=shown;
+  const all=cards.size;
+  $('count').textContent=!loaded?'Loading…':`${list.length} of ${[...cards.values()].filter(isOpen).length} open idea${all===1?'':'s'}`;
+  const e=$('empty');e.hidden=!loaded||list.length>0;
+  e.innerHTML=all?'<b>Nothing matches</b>Try fewer words, or clear the chips.':'<b>No ideas yet</b>The nightly second-brain miner adds ideas here as it reads each client\'s brain.';
+}
+function mark(i){
+  sel=i;for(const r of document.querySelectorAll('.row'))r.setAttribute('aria-selected',String(+r.dataset.i===i));
+  const r=document.querySelector(`.row[data-i="${i}"]`);r?.scrollIntoView({block:'nearest'});
+}
+
+/* detail */
+async function show(id){
+  const c=cards.get(id);if(!c)return close();
+  openId=id;$('split').classList.add('has');
+  let ps={};const ids=[...new Set([c.override?.by_id,...(c.log||[]).map(l=>l.by_id)].filter(Boolean))];
+  if(user&&ids.length){try{ps=await user.profiles(ids)}catch(e){}}
+  const box=d=>{const m=c.scores?.[d]||{},n=eff(c,d),o=Number.isFinite(c.override?.[d]);
+    return `<div class="bx s${n}"><div class="l">${DIM[d]}</div><div class="n">${n||'–'}</div><p>${esc(m.why||'')}${o?` <b>(team override; model ${esc(m.score)})</b>`:''}</p></div>`};
+  const qs=(c.questions||[]).map((q,i)=>`<div class="qq${q.status==='answered'?' ok':''}"><span class="tag">${esc(DIM[q.dim]||'Question')}</span><div>${esc(q.q)}</div>${q.why?`<p class="w">${esc(q.why)}</p>`:''}
+    <textarea id="qa-${i}" aria-label="Answer" placeholder="Client's answer…">${esc(q.answer||'')}</textarea>
+    <div class="r"><button class="btn" type="button" data-qs="${i}">Save answer</button><button class="btn" type="button" data-qt="${i}">${q.status==='answered'?'Reopen':'Mark answered'}</button></div></div>`).join('');
+  const quotes=(c.quotes||[]).map(q=>`<blockquote><p>“${hl(q.text)}”</p><cite>${esc(q.speaker)}${q.at?' · '+esc(q.at):''}</cite></blockquote>`).join('');
+  const src=(c.sources||[]).map(s=>`<li>${href(s.url)?`<a href="${href(s.url)}" target="_blank" rel="noopener">${esc(s.file)}</a>`:esc(s.file)} <span class="log">· ${esc(s.kind||'')} · ${esc(fmt(s.date))}</span></li>`).join('');
+  const links=(c.links||[]).filter(l=>href(l.url)).map(l=>`<li><a href="${href(l.url)}" target="_blank" rel="noopener">${esc(l.label||l.url)}</a></li>`).join('');
+  const flags=(c.sensitivity?.flags||[]).map(f=>FLAG[f]||f).join(', ');
+  const who=l=>l.by_id?(ps[l.by_id]?.name||'A teammate'):(l.by||'');
+  const ov=d=>`<label>${DIM[d]}<select id="ov-${d}"><option value="">Model (${esc(c.scores?.[d]?.score??'–')})</option>${[1,2,3,4,5].map(n=>`<option${c.override?.[d]===n?' selected':''}>${n}</option>`).join('')}</select></label>`;
+  $('det').innerHTML=`
+    <div class="dh"><span>${esc(c.client)} · ${esc(c.voice)} · ${esc(c.id)}${c.legacy_id?' · '+esc(c.legacy_id):''}</span><button class="btn" id="x" type="button" aria-label="Close">Close</button></div>
+    <h2>${esc(c.title)}</h2><p class="ang">${esc(c.angle||'')}</p>
+    <div class="scs">${box('originality')}${box('icp')}${box('completeness')}</div>
+    <dl class="kv">
+      <dt>Format</dt><dd><b>${esc(c.asset?.type||'–')}</b>${c.asset?.alt?` or ${esc(c.asset.alt)}`:''}${c.asset?.why?` <span class="log">· ${esc(c.asset.why)}</span>`:''}</dd>
+      <dt>Pillar</dt><dd>${esc(c.pillar||'–')} · ${(c.channels||[]).map(x=>x==='newsletter'?'Newsletter':'LinkedIn').join(', ')}</dd>
+      ${c.timing?.kind==='timely'?`<dt>Use by</dt><dd>${esc(fmt(c.timing.use_by))}</dd>`:''}
+      ${flags?`<dt>Watch</dt><dd>${esc(flags)}${c.sensitivity?.note?` <span class="log">· ${esc(c.sensitivity.note)}</span>`:''}</dd>`:''}
+      ${c.draft?.id?`<dt>Draft</dt><dd>Demandbird #${esc(c.draft.id)}</dd>`:''}
+      <dt>Signal</dt><dd>${c.signal?.mentions||1} brain file${(c.signal?.mentions||1)>1?'s':''}</dd>
+    </dl>
+    ${qs?`<h4>Ask the client</h4>${qs}`:''}
+    ${quotes?`<h4>In their words</h4>${quotes}`:''}
+    ${(c.facts||[]).length?`<h4>Facts</h4><ul class="pl">${c.facts.map(f=>`<li>${hl(f.text)}</li>`).join('')}</ul>`:''}
+    <h4>Sources</h4><ul class="pl">${src||'<li>None</li>'}${links}</ul>
+    ${c.performance?.engagements!=null?`<h4>Performance</h4><p class="log">${esc(c.performance.engagements)} engagements (${esc(Number(c.performance.multiple||0).toFixed(1))}x typical) · ${esc(fmt(c.performance.posted))}</p>`:''}
+    <details class="ed"><summary>Edit status, scores and notes</summary>
+      <div class="eg"><label>Status<select id="e-st">${STATUSES.map(s=>`<option${s===(c.status||'new')?' selected':''}>${s}</option>`).join('')}</select></label>${ov('originality')}${ov('icp')}${ov('completeness')}</div>
+      <label class="fl">Kill reason<input id="e-kill" value="${esc(c.kill_reason||'')}"></label>
+      <label class="fl">Team notes<textarea id="e-notes">${esc(c.team_notes||'')}</textarea></label>
+      <label class="fl">Add a question for the client<input id="e-q" placeholder="Optional"></label>
+      <button class="btn pri" id="e-save" type="button">Save</button><span class="msg" id="e-msg" role="status"></span>
+      <h4>History</h4><ul class="pl log">${(c.log||[]).slice().reverse().map(l=>`<li>${esc(fmt(l.at))} · ${esc(who(l))}: ${esc(l.what)}</li>`).join('')}</ul>
+    </details>`;
+  if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);
+  if(matchMedia('(max-width:999.98px)').matches)$('x').focus();
+}
+function close(){openId=null;$('split').classList.remove('has');$('det').innerHTML='';if(location.hash)history.replaceState(null,'',location.pathname+location.search)}
+
+let busy=false;
+async function save(id,patch,what){
+  const m=$('e-msg');
+  if(!db||busy)return false;busy=true;
+  const c=cards.get(id),log=[...(c.log||[]),{at:new Date().toISOString(),by:myId?'':'Teammate',by_id:myId||null,what}].slice(-20);
+  try{await db.doc('cards/'+id).update({...patch,updated:new Date().toISOString(),updated_by:'app',updated_by_id:myId||null,log});if(m){m.className='msg';m.textContent='Saved'}return true}
+  catch(e){if(m){m.className='msg err';m.textContent=e?.code==='invalid_argument'?'View only: ask the owner for Contributor access.':'Could not save. Try again.'}return false}
+  finally{busy=false}
+}
+$('det').addEventListener('click',async e=>{
+  const c=cards.get(openId);if(!c)return;
+  if(e.target.id==='x')return close();
+  const a=e.target.closest('[data-qs],[data-qt]');
+  if(a){const t='qt' in a.dataset,i=+(t?a.dataset.qt:a.dataset.qs),l=(c.questions||[]).map(q=>({...q}));
+    l[i].answer=$('qa-'+i).value.trim();
+    if(t)l[i].status=l[i].status==='answered'?'open':'answered';else if(l[i].answer)l[i].status='answered';
+    await save(openId,{questions:l},(l[i].status==='answered'?'answered: ':'reopened: ')+l[i].q.slice(0,60));return}
+  if(e.target.id==='e-save'){
+    const p={},ch=[],st=$('e-st').value;
+    if(st!==(c.status||'new')){p.status=st;ch.push('status → '+st)}
+    for(const[k,f]of[['kill_reason','e-kill'],['team_notes','e-notes']]){const v=$(f).value.trim();if(v!==(c[k]||'')){p[k]=v;ch.push(k.replace('_',' '))}}
+    const o={...(c.override||{})};let oc=false;
+    for(const d of Object.keys(DIM)){const v=$('ov-'+d).value,n=v?+v:null;if((o[d]??null)!==n){o[d]=n;oc=true;ch.push(DIM[d]+' → '+(n??'model'))}}
+    if(oc){o.by_id=myId||null;o.at=new Date().toISOString();p.override=o}
+    const nq=$('e-q').value.trim();if(nq){p.questions=[...(c.questions||[]),{dim:'completeness',q:nq,why:'Added by the team',status:'open'}];ch.push('added a question')}
+    if(!ch.length){$('e-msg').textContent='Nothing changed';return}
+    await save(openId,p,ch.join('; '));
+  }
+});
+
+/* csv */
+$('csv').addEventListener('click',async()=>{
+  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const h=['id','client','voice','title','angle','pillar','format','originality','icp_fit','completeness','open_questions','status','use_by','flags','main_source','source_url'];
+  const data=[h.join(','),...list.map(c=>[c.id,c.client,c.voice,c.title,c.angle,c.pillar,c.asset?.type,eff(c,'originality'),eff(c,'icp'),eff(c,'completeness'),openQ(c).map(x=>x.q).join(' | '),c.status,c.timing?.use_by,(c.sensitivity?.flags||[]).join('|'),c.sources?.[0]?.file,c.sources?.[0]?.url].map(q).join(','))].join('\n');
+  try{const dl=await claude.use('downloads');if(dl){await dl.save({filename:'idea-bank-'+today()+'.csv',data});return}}catch(e){}
+  try{await navigator.clipboard.writeText(data);$('count').textContent='CSV copied to clipboard'}catch(e){}
+});
+
+/* wiring */
+let tm;
+$('q').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>{shown=PAGE;sel=0;render()},60)});
+for(const k of ['ready','need','time'])$('c-'+k).addEventListener('click',e=>{tog[k]=!tog[k];e.currentTarget.setAttribute('aria-pressed',tog[k]);shown=PAGE;sel=0;render();keep()});
+for(const id of ['f-client','f-asset','sort'])$(id).addEventListener('change',()=>{shown=PAGE;sel=0;render();keep()});
+$('more').addEventListener('click',()=>{shown+=PAGE;render()});
+$('list').addEventListener('click',e=>{const r=e.target.closest('.row');if(r){mark(+r.dataset.i);show(list[+r.dataset.i].id)}});
+document.addEventListener('keydown',e=>{
+  const typing=['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)&&document.activeElement.id!=='q';
+  if(e.key==='/'&&!typing&&document.activeElement.id!=='q'){e.preventDefault();$('q').focus();$('q').select();return}
+  if(typing)return;
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){if(!list.length)return;e.preventDefault();const n=Math.min(list.length-1,Math.max(0,sel+(e.key==='ArrowDown'?1:-1)));if(n>=shown){shown+=PAGE;render()}mark(n);if(openId)show(list[n].id)}
+  else if(e.key==='Enter'&&list[sel]){e.preventDefault();show(list[sel].id)}
+  else if(e.key==='Escape'){if(openId)close();else if($('q').value){$('q').value='';render()}}
+});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&cards.has(h))show(h);else if(!h&&openId)close()});
+function keep(){try{localStorage.setItem('ib2',JSON.stringify({c:$('f-client').value,a:$('f-asset').value,s:$('sort').value,t:tog}))}catch(e){}}
+function restore(){try{const s=JSON.parse(localStorage.getItem('ib2')||'{}');for(const[id,v]of[['f-client',s.c],['f-asset',s.a],['sort',s.s]])if(v&&[...$(id).options].some(o=>o.value===v))$(id).value=v;
+  for(const k of Object.keys(tog)){tog[k]=!!s.t?.[k];$('c-'+k).setAttribute('aria-pressed',tog[k])}}catch(e){}}
+
+render();
+(async()=>{
+  const timer=setTimeout(()=>{if(!loaded)$('count').textContent='Still connecting…'},10000);
+  try{user=await claude.use('user');myId=user?await user.id():null}catch(e){}
+  db=await claude.use('db').catch(()=>null);
+  if(!db){clearTimeout(timer);loaded=true;$('count').textContent='Sign in to claude.ai to search the bank';return}
+  let first=true;
+  db.collection('cards').onSnapshot(s=>{
+    for(const ch of s.docChanges()){if(ch.type==='removed')cards.delete(ch.doc.id);else cards.set(ch.doc.id,{...ch.doc.data(),id:ch.doc.id})}
+    if(!s.metadata.fromCache){clearTimeout(timer);loaded=true}else if(cards.size)loaded=true;
+    refreshFilters();if(first&&cards.size){restore();first=false}
+    render();
+    const h=location.hash.slice(1);
+    if(openId&&cards.has(openId)){if(!$('det').contains(document.activeElement))show(openId)}
+    else if(h&&cards.has(h))show(h);
+  },()=>{clearTimeout(timer);loaded=true;$('count').textContent='Could not load the bank. Reopen the page.'});
+})();
+}
+</script>
+</body>
+</html>
