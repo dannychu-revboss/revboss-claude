@@ -92,7 +92,7 @@ const PassageInput = z.object({
   text: text(20000).min(1),
 }).strict();
 
-export const SourceInput = z.object({
+export const SourceMeta = z.object({
   kind: z.enum(SOURCE_KINDS),
   title: text(300).min(1),
   external_id: opt(200),
@@ -108,11 +108,16 @@ export const SourceInput = z.object({
     may_quote: z.boolean().nullish(),
     may_name_subject: z.boolean().nullish(),
   }).strict().default({}),
+  default_use: z.enum(USES).optional(),
+  // Queue a suggestion run (fixture extractor unless live extraction is configured and allowed).
+  extract: z.boolean().optional(),
+});
+
+export const SourceInput = SourceMeta.extend({
   // Either structured passages or pasted text split on blank lines ("Speaker: text" and a
   // leading [hh:mm:ss] are recognised). Pasted text takes one allowed use for every passage.
   passages: z.array(PassageInput).min(1).max(2000).optional(),
   text: text(500000).min(1).optional(),
-  default_use: z.enum(USES).optional(),
 }).strict().refine((s) => !!s.passages !== !!s.text, 'give passages or text, not both');
 
 export const PostInput = z.object({
@@ -155,6 +160,33 @@ export const SearchInput = z.object({
   cursor: z.string().max(500).nullish(),
 }).strict();
 
+export type SourceInputT = z.infer<typeof SourceInput>;
+
+// A file upload: base64 content in a JSON body (keeps the same-origin JSON guard).
+export const UploadInput = SourceMeta.extend({
+  file: z.object({ name: z.string().trim().min(1).max(255), content_base64: z.string().max(35_000_000) }).strict(),
+}).strict();
+
+export const SavedSearchInput = z.object({
+  name: text(80).min(1),
+  author_id: z.uuid().nullish(),
+  filters: z.record(z.string(), z.unknown()),
+}).strict();
+export const ShortlistInput = z.object({ name: text(80).min(1) }).strict();
+export const ShortlistItemInput = z.object({
+  idea_id: z.uuid(),
+  decision: z.enum(['shortlisted', 'accepted', 'held', 'rejected']).default('shortlisted'),
+  reason: opt(1000),
+}).strict();
+export const RevokeInput = z.object({ reason: text(1000).min(1) }).strict();
+export const ImportInput = z.object({
+  kind: z.enum(['ideas', 'posts']),
+  filename: opt(255),
+  csv: z.string().min(1).max(5_000_000),
+  mapping: z.record(z.string().max(100), z.string().max(100)).optional(),
+  dry_run: z.boolean().default(true),
+  commit_token: z.string().max(200).optional(),
+}).strict();
 export type SearchFilters = z.infer<typeof SearchInput>;
 
 export function parse<T extends z.ZodType>(schema: T, input: unknown): z.infer<T> {

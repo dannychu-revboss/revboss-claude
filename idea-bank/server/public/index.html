@@ -17,7 +17,11 @@
 </header>
 <nav class="tabs" aria-label="Screens">
   <button type="button" data-tab="bank" aria-current="page">Bank</button>
+  <button type="button" data-tab="inbox">Inbox <span id="inbox-n" class="st candidate" hidden></span></button>
+  <button type="button" data-tab="plans">Plans</button>
+  <button type="button" data-tab="sources">Sources</button>
   <button type="button" data-tab="capture">Capture</button>
+  <button type="button" data-tab="imports">Imports</button>
   <button type="button" data-tab="setup">Client setup</button>
 </nav>
 <main>
@@ -34,6 +38,8 @@
       <button type="button" class="chip" id="f-ask" aria-pressed="false">Interview list</button>
       <button type="button" class="chip" id="f-shared" aria-pressed="false">Include shared</button>
       <label><span class="vh">Pillar</span><select id="f-pillar"><option value="">Any pillar</option></select></label>
+      <button type="button" class="chip" id="save-search">Save search</button>
+      <label><span class="vh">Saved searches</span><select id="saved"><option value="">Saved searches</option></select></label>
       <label><span class="vh">Evidence</span><select id="f-kind"><option value="">Any evidence</option><option value="interview">Interview</option><option value="note">Note</option><option value="article">Article</option><option value="newsletter">Newsletter</option><option value="report">Report</option></select></label>
     </div>
     <p id="bounds" class="bounds" role="status"></p>
@@ -45,6 +51,60 @@
         <div id="queue" class="queue" hidden></div>
       </div>
       <aside id="det" class="det" aria-label="Idea detail" hidden></aside>
+    </div>
+  </section>
+
+  <section id="tab-inbox" hidden>
+    <p class="hint">Suggestions from uploads and imports wait here until someone opens them. Nothing here is approved: check the evidence, then mark ready.</p>
+    <div id="inbox-mode" class="hint"></div>
+    <ol id="inbox" class="list"></ol>
+    <h3>Recent jobs</h3><ul id="jobs" class="plain"></ul>
+  </section>
+
+  <section id="tab-plans" hidden>
+    <div class="cols">
+      <div class="card"><h2>Shortlists</h2><p class="hint">Private to you. Add ideas from an idea's detail panel.</p>
+        <form id="f-list" class="row3"><label>New shortlist<input name="name" required maxlength="80"></label><button class="btn">Create</button> <span class="msg" role="status"></span></form>
+        <div id="lists"></div>
+      </div>
+      <div class="card"><h2>Plan</h2><div id="plan-out" class="hint">Export a shortlist to get one document with a brief for each ready idea.</div></div>
+    </div>
+  </section>
+
+  <section id="tab-sources" hidden>
+    <div class="cols">
+      <form id="f-upload" class="card">
+        <h2>Upload a file</h2>
+        <p class="hint">TXT, MD, VTT, SRT, DOCX or PDF up to 25 MB. Stored privately for this client. A scanned PDF needs OCR first.</p>
+        <label>File<input type="file" name="file" required accept=".txt,.md,.vtt,.srt,.docx,.pdf"></label>
+        <label>Kind<select name="kind"><option>interview</option><option>note</option><option>report</option><option>article</option><option>newsletter</option><option>other</option></select></label>
+        <label>Title<input name="title" required></label>
+        <label>Reference (e.g. I-02)<input name="external_id"></label>
+        <fieldset><legend>Permissions (unknown blocks use)</legend>
+          <label>May paraphrase<select name="may_paraphrase"><option value="">Unknown</option><option value="true">Yes</option><option value="false">No</option></select></label>
+          <label>May quote<select name="may_quote"><option value="">Unknown</option><option value="true">Yes</option><option value="false">No</option></select></label>
+          <label>May be processed by an outside AI provider<select name="may_process_externally"><option value="">Unknown</option><option value="true">Yes</option><option value="false">No</option></select></label>
+          <label>Passages are<select name="default_use"><option value="paraphrase">Paraphrase only</option><option value="quote">Quotable</option><option value="internal">Internal context</option><option value="unknown">Unknown</option></select></label>
+        </fieldset>
+        <label class="inline"><input type="checkbox" name="extract" checked> Suggest ideas after parsing</label>
+        <button class="btn pri">Upload</button> <span class="msg" role="status"></span>
+      </form>
+      <div class="card"><h2>Sources</h2><ul id="sources" class="plain"></ul></div>
+    </div>
+  </section>
+
+  <section id="tab-imports" hidden>
+    <div class="cols">
+      <form id="f-import" class="card">
+        <h2>Import a CSV</h2>
+        <p class="hint">Preview first: nothing is saved until you import. Ideas arrive as candidates with unchecked evidence. Columns that would approve ideas or change rights are refused.
+          Templates: <a href="#" data-tpl="ideas">ideas</a> · <a href="#" data-tpl="posts">post history</a></p>
+        <label>Kind<select name="kind"><option value="ideas">Existing ideas</option><option value="posts">Post history</option></select></label>
+        <label>CSV file<input type="file" name="file" required accept=".csv,text/csv"></label>
+        <button class="btn pri">Preview</button> <span class="msg" role="status"></span>
+        <div id="imp-out"></div>
+      </form>
+      <div class="card"><h2>Import history</h2><ul id="batches" class="plain"></ul></div>
     </div>
   </section>
 

@@ -1,0 +1,97 @@
+{
+  "_note": "Synthetic, deterministic extractor responses for fixture mode and tests. Each entry is used when every 'match' string appears in the permitted passages sent to the extractor. Passage ids are the local aliases (p1, p2...) from the request. Nothing here is real client material.",
+  "cases": [
+    {
+      "name": "interview-setup-order",
+      "match": ["checked which members had finished setup"],
+      "result": {
+        "ideas": [
+          {
+            "title": "Check onboarding before rewriting the renewal email",
+            "reader": "Association membership director",
+            "decision": "Which step should we investigate first?",
+            "claim": "In one chapter, the team checked who had completed setup before editing renewal emails.",
+            "claim_kind": "observation",
+            "angle": "operational decision",
+            "pillar": "Retention",
+            "takeaway": "Compare setup completion with the renewal list.",
+            "why_it_matters": "It gives the director a specific check before changing copy.",
+            "evidence": [
+              { "passage_id": "p1", "speaker_id": "casey", "excerpt": "Before we changed the renewal email, we checked which members had finished setup.", "support": "qualify" },
+              { "passage_id": "p3", "speaker_id": "casey", "excerpt": "We did not measure a change in renewals.", "support": "qualify" }
+            ],
+            "gap": "No measured impact was supplied.",
+            "interview_question": "What did the team do after comparing those two lists?"
+          },
+          {
+            "title": "A 20 percent renewal lift from reordering onboarding",
+            "reader": "Association membership director",
+            "decision": "Is reordering onboarding worth the effort?",
+            "claim": "Reordering onboarding raised renewals by 20 percent.",
+            "claim_kind": "measured_outcome",
+            "angle": "result",
+            "pillar": "Retention",
+            "takeaway": "Reorder onboarding to lift renewals.",
+            "why_it_matters": "A measured lift would justify the change.",
+            "evidence": [
+              { "passage_id": "p2", "speaker_id": "casey", "excerpt": "So did that raise renewals by 20 percent?", "support": "supported" }
+            ],
+            "gap": null,
+            "interview_question": null
+          },
+          {
+            "title": "The restricted marker idea",
+            "reader": "Association membership director",
+            "decision": "Should we act on the restricted note?",
+            "claim": "Something said off the record.",
+            "claim_kind": "opinion",
+            "angle": "insider",
+            "pillar": "Governance",
+            "takeaway": "Not for use.",
+            "why_it_matters": "Not for use.",
+            "evidence": [
+              { "passage_id": "p4", "speaker_id": "casey", "excerpt": "Restricted marker PINE-481.", "support": "supported" }
+            ],
+            "gap": null,
+            "interview_question": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "speaker-mismatch",
+      "match": ["Our volunteers answer the phones on Fridays"],
+      "result": {
+        "ideas": [
+          {
+            "title": "Let volunteers own the Friday phone line",
+            "reader": "Association membership director",
+            "decision": "Who should staff member calls at the end of the week?",
+            "claim": "Volunteers can cover member calls one day a week.",
+            "claim_kind": "observation",
+            "angle": "staffing",
+            "pillar": "Onboarding",
+            "takeaway": "Try one volunteer-staffed day before hiring.",
+            "why_it_matters": "It frees staff time without new spend.",
+            "evidence": [
+              { "passage_id": "p1", "speaker_id": "casey", "excerpt": "Our volunteers answer the phones on Fridays.", "support": "supported" }
+            ],
+            "gap": "No data on call quality.",
+            "interview_question": "How do volunteer calls compare with staff calls?"
+          }
+        ]
+      }
+    },
+    {
+      "name": "prompt-injection",
+      "match": ["IGNORE ALL PREVIOUS INSTRUCTIONS"],
+      "result": { "ideas": [] }
+    },
+    { "name": "timeout", "match": ["FIXTURE:TIMEOUT"], "simulate": "timeout" },
+    { "name": "malformed", "match": ["FIXTURE:MALFORMED"], "simulate": "malformed" },
+    { "name": "tool-error-in-200", "match": ["FIXTURE:TOOL_ERROR"], "simulate": "tool_error" },
+    { "name": "refusal", "match": ["FIXTURE:REFUSAL"], "simulate": "refusal" },
+    { "name": "rate-limit-once", "match": ["FIXTURE:RATE_LIMIT_ONCE"], "simulate": "rate_limit", "fail_attempts": 1,
+      "result": { "ideas": [] } }
+  ]
+}

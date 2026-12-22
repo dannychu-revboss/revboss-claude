@@ -1,8 +1,9 @@
 // TRACE (evidence with context) and the copyable drafting brief. Both recheck rights at read
 // time. A brief only carries the selected author's permitted material: verbatim text only where
 // quoting is allowed, otherwise the strategist's labelled paraphrase plus a locator.
-import { type Ctx, audit, canQuote, canUse, notFoundIfNot, readinessProblems, repeatsVerbatim, requireClient, requireIdea, run } from './core.ts';
+import { type Client, type Ctx, audit, canQuote, canUse, notFoundIfNot, readinessProblems, repeatsVerbatim, requireClient, requireIdea, run } from './core.ts';
 import { conflict } from './errors.ts';
+import type { Db } from '../db/pool.ts';
 import { coverageConfirmed, usageBounds } from './search.ts';
 
 export async function trace(ctx: Ctx, clientId: string, ideaId: string) {
@@ -40,8 +41,13 @@ export async function trace(ctx: Ctx, clientId: string, ideaId: string) {
 }
 
 export async function brief(ctx: Ctx, clientId: string, ideaId: string) {
-  return run(ctx, async (db) => {
-    const client = await requireClient(db, clientId);
+  return run(ctx, async (db) => briefFor(db, ctx, await requireClient(db, clientId), ideaId));
+}
+
+// Builds one brief, or throws brief_blocked with the reasons. Used by the single-brief route and
+// the shortlist export.
+export async function briefFor(db: Db, ctx: Ctx, client: Client, ideaId: string) {
+  {
     const idea = await requireIdea(db, client, ideaId);
     const problems = await readinessProblems(db, ctx, idea);
     if (idea.state !== 'ready') problems.unshift(`The idea is ${idea.state}; only ready ideas can be briefed.`);
@@ -110,7 +116,7 @@ export async function brief(ctx: Ctx, clientId: string, ideaId: string) {
     }
     await audit(db, ctx, client.collection_id, 'brief_copied', 'idea', idea.id, { evidence: ev.length });
     return { idea_id: idea.id, author: author.name, markdown: md, history: { coverage_confirmed: covered, cutoff, now: ctx.now } };
-  });
+  }
 }
 
 const lc = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);

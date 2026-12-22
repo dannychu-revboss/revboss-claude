@@ -27,7 +27,8 @@ export function as(userKey: keyof Seed['users'] | string) {
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });
     const text = await r.text();
-    return { status: r.status, body: text ? JSON.parse(text) : null };
+    const json = (r.headers.get("content-type") ?? "").includes("json");
+    return { status: r.status, body: text && json ? JSON.parse(text) : text || null };
   };
   return {
     get: (p: string) => call('GET', p),
@@ -69,3 +70,54 @@ export async function setupIdea(user = 'north') {
   const ready = await u.post(`${base}/ideas/${id}/review`, { action: 'ready', reason: 'Evidence checked', expected_revision: 1 });
   return { id, created, e1, e3, ready };
 }
+
+// ---------------------------------------------------------------- milestone 2 helpers
+import '../src/service/intake.ts';   // registers the job handlers
+export { drain, claimNext } from '../src/service/jobs.ts';
+export { asAdmin } from '../src/db/pool.ts';
+
+let keySeq = 0;
+export const key = () => `test-key-${Date.now()}-${++keySeq}`;
+
+export function upload(u: ReturnType<typeof as>, clientId: string, name: string, content: string | Buffer,
+                       meta: Record<string, unknown> = {}, idem = key()) {
+  return u.post(`${C(clientId)}/sources`, {
+    kind: 'interview', title: `Upload ${name}`, default_use: 'paraphrase',
+    permissions: { may_process_externally: true, may_paraphrase: true, may_quote: false }, ...meta,
+    file: { name, content_base64: Buffer.from(content).toString('base64') },
+  }, { 'idempotency-key': idem });
+}
+
+// A minimal text PDF. An empty string makes a page with no text (like a scan).
+export function makePdf(pages: string[]): Buffer {
+  const objs: string[] = [];
+  const pageIds = pages.map((_, i) => 4 + i * 2);
+  objs[1] = '<< /Type /Catalog /Pages 2 0 R >>';
+  objs[2] = `<< /Type /Pages /Kids [${pageIds.map((id) => `${id} 0 R`).join(' ')}] /Count ${pages.length} >>`;
+  objs[3] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>';
+  pages.forEach((t, i) => {
+    const stream = t ? `BT /F1 12 Tf 72 720 Td (${t.replace(/[()\\]/g, '\\$&')}) Tj ET` : '';
+    objs[4 + i * 2] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents ${5 + i * 2} 0 R >>`;
+    objs[5 + i * 2] = `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`;
+  });
+  let out = '%PDF-1.4\n';
+  const offs: number[] = [];
+  for (let id = 1; id < objs.length; id++) { offs[id] = out.length; out += `${id} 0 obj\n${objs[id]}\nendobj\n`; }
+  const xref = out.length;
+  out += `xref\n0 ${objs.length}\n0000000000 65535 f \n${offs.slice(1).map((o) => `${String(o).padStart(10, '0')} 00000 n \n`).join('')}`
+       + `trailer\n<< /Size ${objs.length} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  return Buffer.from(out, 'latin1');
+}
+
+// The spec's interview as a WebVTT file: Casey, the interviewer, Casey.
+export const INTERVIEW_VTT = `WEBVTT
+
+00:03:10.000 --> 00:03:28.000
+<v Casey>In one chapter we tried a different order. Before we changed the renewal email, we checked which members had finished setup.
+
+00:03:29.000 --> 00:03:36.000
+<v Interviewer>So did that raise renewals by 20 percent?
+
+00:03:37.000 --> 00:03:40.000
+<v Casey>We did not measure a change in renewals.
+`;

@@ -14,7 +14,8 @@ export async function seed(url = adminUrl()) {
     await db.query('begin');
     await db.query(`truncate ib.workspaces, ib.users, ib.clients, ib.collections, ib.memberships, ib.authors, ib.brief_versions,
       ib.sources, ib.source_versions, ib.passages, ib.restricted_passages, ib.ideas, ib.idea_versions, ib.idea_evidence, ib.posts,
-      ib.post_ideas, ib.coverage_windows, ib.search_documents, ib.audit_events, ib.idempotency_keys cascade`);
+      ib.post_ideas, ib.coverage_windows, ib.search_documents, ib.audit_events, ib.idempotency_keys, ib.uploads, ib.jobs,
+      ib.extractions, ib.provider_usage, ib.import_batches, ib.import_items, ib.saved_searches, ib.shortlists, ib.shortlist_items cascade`);
     const ws = (await one(`insert into ib.workspaces (name) values ('RevBoss (synthetic fixtures)') returning id`)).id;
     const user = async (name: string, email: string, admin = false) =>
       (await one('insert into ib.users (workspace_id, name, email, is_workspace_admin) values ($1,$2,$3,$4) returning id', [ws, name, email, admin])).id;

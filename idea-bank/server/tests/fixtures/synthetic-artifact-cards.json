@@ -1,0 +1,11 @@
+[
+ {"id":"northassoc-0001","client":"North Association","voice":"Casey","title":"Check setup before rewriting the renewal email",
+  "angle":"One chapter looked at who finished setup before touching renewal copy. That order is the story. Membership directors can copy it.",
+  "channels":["linkedin"],"pillar":"Playbook","asset":{"type":"Text","why":"short story"},
+  "sources":[{"file":"call.md","url":"https://example.com/x","kind":"interview","date":"2026-11-18","grade":"A"}],
+  "quotes":[{"text":"Synthetic quote one","speaker":"Casey"}],"facts":[{"text":"3 chapters","file":"call.md"}],
+  "scores":{"originality":{"score":4,"why":"x"},"icp":{"score":5,"why":"x"},"completeness":{"score":3,"why":"x"}},
+  "questions":[{"dim":"completeness","q":"What happened to renewals after?","why":"no outcome yet","status":"open"}],
+  "sensitivity":{"flags":["numbers_check"],"note":"confirm chapter count"},"status":"picked"},
+ {"id":"northassoc-0002","client":"North Association","voice":"Casey","title":"Killed idea","status":"killed","kill_reason":"client said no"}
+]

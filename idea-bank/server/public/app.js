@@ -72,6 +72,8 @@ async function switchClient(id) {
   loadFilters();
   renderSetup();
   search();
+  loadSaved();
+  inboxCount();
 }
 
 // ------------------------------------------------------------------ filters (saved per client and author)
@@ -189,6 +191,7 @@ async function openIdea(id) {
            ${x.state !== 'rejected' ? '<button type="button" class="btn" data-review="reject">Reject</button>' : ''}
            ${['held', 'rejected', 'archived', 'ready'].includes(x.state) ? '<button type="button" class="btn" data-review="reopen">Back to candidate</button>' : ''}` : ''}`}
     </div>
+    ${!x.shared ? `<div class="row3"><label>Shortlist<select id="sl-pick"><option value="">Add to shortlist…</option></select></label></div>` : ''}
     <div id="out" role="status"></div>
     ${!x.shared && x.readiness_problems.length && x.state !== 'rejected' ? `<div class="prob"><b>Before this can be briefed</b><ul>${x.readiness_problems.map((p) => `<li>${esc(p)}</li>`).join('')}</ul></div>` : ''}
     <h3>Evidence</h3>
@@ -218,6 +221,18 @@ async function openIdea(id) {
 
 function wireDetail(x) {
   const out = $('out');
+  if ($('sl-pick')) {
+    api('GET', `${C()}/shortlists`).then((ls) => {
+      $('sl-pick').innerHTML = '<option value="">Add to shortlist…</option>' + ls.map((l) => `<option value="${esc(l.id)}">${esc(l.name)}${l.items.some((i) => i.idea_id === x.id) ? ' ✓' : ''}</option>`).join('')
+        + (ls.length ? '' : '<option value="" disabled>Create one under Plans</option>');
+    }).catch(() => {});
+    $('sl-pick').onchange = async (e) => {
+      if (!e.target.value) return;
+      try { await api('POST', `${C()}/shortlists/${e.target.value}/items`, { idea_id: x.id }); out.innerHTML = '<p class="msg">Added to the shortlist.</p>'; }
+      catch (err) { out.textContent = errText(err); }
+      e.target.value = '';
+    };
+  }
   const reload = async () => { await openIdea(x.id); search(); };
   $('x').onclick = closeDetail;
   $('brief')?.addEventListener('click', async () => {
@@ -335,6 +350,181 @@ $('f-post').onsubmit = async (e) => {
   } catch (err) { flash(f, errText(err), true); }
 };
 
+
+// ------------------------------------------------------------------ saved searches
+async function loadSaved() {
+  const list = await api('GET', `${C()}/saved-searches`).catch(() => []);
+  S.saved = list;
+  $('saved').innerHTML = '<option value="">Saved searches</option>' + list.map((x) => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');
+}
+$('save-search').onclick = async () => {
+  const name = prompt('Name this search');
+  if (!name) return;
+  const { limit: _l, ...filters } = filterBody();
+  try { await api('POST', `${C()}/saved-searches`, { name, author_id: S.author || null, filters }); loadSaved(); }
+  catch (e) { alert(errText(e)); }
+};
+$('saved').onchange = () => {
+  const x = S.saved?.find((v) => v.id === $('saved').value);
+  if (!x) return;
+  const f = x.filters;
+  $('q').value = f.query ?? '';
+  S.f = { states: new Set(f.states?.length ? f.states : ['ready']), unused: !!f.exclude_published_months, ask: !!f.ask_next_interview,
+    shared: !!f.include_shared, pillar: f.pillars?.[0] ?? '', kind: f.evidence_kinds?.[0] ?? '' };
+  if (x.author_id && S.ov.authors.some((a) => a.id === x.author_id)) { $('author').value = x.author_id; S.author = x.author_id; }
+  syncChips(); search(); $('saved').value = '';
+};
+
+// ------------------------------------------------------------------ inbox
+async function inboxCount() {
+  const r = await api('GET', `${C()}/inbox`).catch(() => null);
+  const n = r?.suggestions.length ?? 0;
+  $('inbox-n').hidden = !n; $('inbox-n').textContent = n;
+  return r;
+}
+async function renderInbox() {
+  const r = await inboxCount();
+  if (!r) return;
+  $('inbox-mode').textContent = r.provider_mode === 'fixture' ? 'Fixture mode: suggestions come from synthetic test fixtures, not a live model.' : '';
+  $('inbox').innerHTML = r.suggestions.map((x) => `<li class="sug">
+    <div class="t">${esc(x.title)} <span class="st ${esc(x.state)}">${esc(x.state)}</span></div>
+    ${x.claim ? `<div>${esc(x.claim)}</div>` : ''}
+    <div class="hint">${x.origin === 'import' ? 'Imported' : `From ${esc(x.source_title || 'a source')}`} · ${x.evidence.length} passage${x.evidence.length === 1 ? '' : 's'}: ${x.evidence.map((e) => `${esc(e.label)} ${esc(e.attribution || 'unknown')} ${esc(e.locator || '')} (${esc(e.support)})`).join(', ') || 'none'}</div>
+    ${x.state_reason ? `<div class="prob">${esc(x.state_reason)}</div>` : ''}
+    ${x.next_action ? `<div class="hint">Next: ${esc(x.next_action)}</div>` : ''}
+    <button type="button" class="btn" data-open="${esc(x.id)}">Open</button></li>`).join('') || '<li class="hint">Nothing waiting.</li>';
+  $('jobs').innerHTML = r.jobs.map((j) => `<li>${esc(label(j.kind))} · <span class="st ${j.status === 'failed' ? 'rejected' : j.status === 'succeeded' ? 'ready' : 'candidate'}">${esc(j.status)}</span>
+    attempt ${j.attempt}/${j.max_attempts}${j.error ? ` · ${esc(j.error)}` : ''}
+    ${j.status === 'failed' && ['transient', 'blocked'].includes(j.error_kind) ? `<button type="button" class="btn" data-retry="${esc(j.id)}">Retry</button>` : ''}</li>`).join('') || '<li class="hint">No recent jobs.</li>';
+}
+$('inbox').addEventListener('click', (e) => {
+  const id = e.target.closest('[data-open]')?.dataset.open;
+  if (!id) return;
+  document.querySelector('.tabs [data-tab="bank"]').click();
+  openIdea(id);
+});
+$('jobs').addEventListener('click', async (e) => {
+  const id = e.target.closest('[data-retry]')?.dataset.retry;
+  if (!id) return;
+  try { await api('POST', `${C()}/jobs/${id}/retry`); setTimeout(renderInbox, 600); } catch (err) { alert(errText(err)); }
+});
+
+// ------------------------------------------------------------------ shortlists and plans
+async function renderPlans() {
+  const ls = await api('GET', `${C()}/shortlists`);
+  $('lists').innerHTML = ls.map((l) => `<div class="ev"><b>${esc(l.name)}</b>
+    <ul class="plain">${l.items.map((i) => `<li><span class="st ${esc(i.state)}">${esc(i.state)}</span> ${esc(i.title)}
+      <select data-dec="${esc(l.id)}" data-idea="${esc(i.idea_id)}" aria-label="Decision">${['shortlisted', 'accepted', 'held', 'rejected'].map((d) => `<option ${d === i.decision ? 'selected' : ''}>${d}</option>`).join('')}</select>
+      ${i.reason ? `<span class="hint">${esc(i.reason)}</span>` : ''}
+      <button type="button" class="btn" data-rm="${esc(l.id)}" data-idea="${esc(i.idea_id)}">Remove</button></li>`).join('') || '<li class="hint">Empty.</li>'}</ul>
+    ${S.ov.role === 'strategist' ? `<button type="button" class="btn pri" data-export="${esc(l.id)}">Export plan</button>` : ''}</div>`).join('') || '<p class="hint">No shortlists yet.</p>';
+}
+$('f-list').onsubmit = async (e) => {
+  e.preventDefault(); const f = e.target;
+  try { await api('POST', `${C()}/shortlists`, { name: f.name.value }); f.reset(); renderPlans(); } catch (err) { flash(f, errText(err), true); }
+};
+$('lists').addEventListener('change', async (e) => {
+  const sel = e.target.closest('[data-dec]'); if (!sel) return;
+  const reason = ['held', 'rejected'].includes(sel.value) ? prompt(`Reason to mark this ${sel.value}`) : null;
+  try { await api('POST', `${C()}/shortlists/${sel.dataset.dec}/items`, { idea_id: sel.dataset.idea, decision: sel.value, reason }); } catch (err) { alert(errText(err)); }
+  renderPlans();
+});
+$('lists').addEventListener('click', async (e) => {
+  const rm = e.target.closest('[data-rm]'), ex = e.target.closest('[data-export]');
+  if (rm) { await api('DELETE', `${C()}/shortlists/${rm.dataset.rm}/items/${rm.dataset.idea}`); renderPlans(); }
+  if (ex) {
+    try {
+      const r = await api('POST', `${C()}/shortlists/${ex.dataset.export}/export`);
+      await navigator.clipboard?.writeText(r.markdown).catch(() => {});
+      $('plan-out').innerHTML = `<p class="msg">${r.briefs} brief${r.briefs === 1 ? '' : 's'} copied.${r.blocked.length ? ` ${r.blocked.length} blocked.` : ''}</p>
+        ${r.blocked.length ? `<div class="prob"><b>Left out</b><ul>${r.blocked.map((b) => `<li>${esc(b.title)}: ${esc(b.problems.join(' '))}</li>`).join('')}</ul></div>` : ''}
+        <pre class="brief">${esc(r.markdown)}</pre>`;
+    } catch (err) { $('plan-out').textContent = errText(err); }
+  }
+});
+
+// ------------------------------------------------------------------ sources and uploads
+const b64 = (file) => new Promise((ok, bad) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] ?? ''); r.onerror = bad; r.readAsDataURL(file); });
+async function renderSources() {
+  const list = await api('GET', `${C()}/sources`);
+  const edit = S.ov.role === 'strategist';
+  $('sources').innerHTML = list.map((x) => `<li><b>${esc(x.title)}</b>${x.external_id ? ` (${esc(x.external_id)})` : ''}
+    <div class="hint">${esc(label(x.kind))} · ${x.passages} passages · ${x.may_quote ? 'quotable' : x.may_paraphrase ? 'paraphrase only' : 'use not confirmed'}
+      · outside AI ${x.may_process_externally === true ? 'allowed' : x.may_process_externally === false ? 'not allowed' : 'unknown'}${x.processing_state === 'needs_ocr' ? ' · <span class="st held">some pages need OCR</span>' : ''}</div>
+    ${edit ? `<button type="button" class="btn" data-extract="${esc(x.id)}">Suggest ideas</button> <button type="button" class="btn" data-revoke="${esc(x.id)}">Revoke</button>` : ''}</li>`).join('') || '<li class="hint">No sources yet.</li>';
+  for (const id of ['f-upload', 'f-import']) $(id).querySelectorAll('input,select,button').forEach((el) => { el.disabled = !edit; });
+}
+$('sources').addEventListener('click', async (e) => {
+  const ex = e.target.closest('[data-extract]'), rv = e.target.closest('[data-revoke]');
+  try {
+    if (ex) { const r = await api('POST', `${C()}/sources/${ex.dataset.extract}/extract`); ex.textContent = r.deduplicated ? 'Already requested' : 'Queued'; setTimeout(inboxCount, 800); }
+    if (rv) {
+      const reason = prompt('Why is this source being revoked? Its text is deleted, linked ideas are held, and running jobs are cancelled. Briefs already copied cannot be recalled.');
+      if (!reason) return;
+      const r = await api('POST', `${C()}/sources/${rv.dataset.revoke}/revoke`, { reason });
+      alert(`Revoked. ${r.held_idea_ids.length} idea(s) held, ${r.cancelled_jobs} job(s) cancelled.`);
+      renderSources(); search();
+    }
+  } catch (err) { alert(errText(err)); }
+});
+$('f-upload').onsubmit = async (e) => {
+  e.preventDefault(); const f = e.target;
+  const file = f.file.files[0];
+  if (!file) return;
+  if (file.size > 25 * 1024 * 1024) { flash(f, 'Files are limited to 25 MB.', true); return; }
+  const tri = (s) => (s === '' ? null : s === 'true');
+  flash(f, 'Uploading…');
+  try {
+    const r = await api('POST', `${C()}/sources`, { kind: f.kind.value, title: f.title.value, external_id: f.external_id.value || null,
+      default_use: f.default_use.value, extract: f.extract.checked,
+      permissions: { may_paraphrase: tri(f.may_paraphrase.value), may_quote: tri(f.may_quote.value), may_process_externally: tri(f.may_process_externally.value) },
+      file: { name: file.name, content_base64: await b64(file) } }, { 'idempotency-key': `ui-${crypto.randomUUID()}` });
+    flash(f, r.duplicate ? 'This exact file was already uploaded.' : 'Uploaded. Parsing now; suggestions will appear in the Inbox.');
+    f.reset(); setTimeout(() => { renderSources(); inboxCount(); }, 1200);
+  } catch (err) { flash(f, errText(err), true); }
+};
+
+// ------------------------------------------------------------------ CSV imports
+async function renderImports() {
+  const list = await api('GET', `${C()}/imports`);
+  $('batches').innerHTML = list.map((b) => `<li>${esc(b.kind)} · ${esc(b.filename || 'file')} · ${b.created_count} created, ${b.skipped_count} skipped · ${day(b.created_at)} · ${esc(b.by || '')}
+    · <span class="st ${b.status === 'reverted' ? 'rejected' : 'ready'}">${esc(b.status)}</span>
+    ${b.status === 'committed' && S.ov.role === 'strategist' ? `<button type="button" class="btn" data-revert="${esc(b.id)}">Revert</button>` : ''}</li>`).join('') || '<li class="hint">No imports yet.</li>';
+}
+document.querySelectorAll('[data-tpl]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); location.href = `${C()}/imports/templates/${a.dataset.tpl}`; }));
+$('batches').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-revert]'); if (!b) return;
+  if (!confirm('Remove the ideas and posts this import created? Anything edited since is kept.')) return;
+  try { const r = await api('POST', `${C()}/imports/${b.dataset.revert}/revert`); alert(`Removed ${r.removed}. Kept ${r.kept?.length ?? 0} edited idea(s).`); renderImports(); }
+  catch (err) { alert(errText(err)); }
+});
+$('f-import').onsubmit = async (e) => {
+  e.preventDefault(); const f = e.target;
+  const file = f.file.files[0]; if (!file) return;
+  const csv = await file.text();
+  const body = { kind: f.kind.value, filename: file.name, csv };
+  try {
+    const p = await api('POST', `${C()}/imports`, body);
+    const issues = [...p.file_errors.map((m) => `<li>${esc(m)}</li>`), ...p.errors.map((x) => `<li>Row ${x.row}: ${esc(x.messages.join('; '))}</li>`)];
+    $('imp-out').innerHTML = `<p>${p.rows} rows · <b>${p.valid} ready to import</b> · ${p.duplicates} already here${p.already_imported_batch ? ' · this exact file was imported before' : ''}</p>
+      ${issues.length ? `<div class="prob"><b>Problems (these rows are skipped)</b><ul>${issues.join('')}</ul></div>` : ''}
+      ${p.warnings.length ? `<details><summary>${p.warnings.length} warning(s)</summary><ul>${p.warnings.map((x) => `<li>Row ${x.row}: ${esc(x.messages.join('; '))}</li>`).join('')}</ul></details>` : ''}
+      ${p.sample.length ? `<table class="tbl"><tr><th>Row</th><th>${p.kind === 'ideas' ? 'Title' : 'Post'}</th><th>${p.kind === 'ideas' ? 'Evidence' : 'Links'}</th></tr>${p.sample.map((r) => `<tr><td>${r.row}</td><td>${esc(r.title ?? `${r.status} ${r.external_id ?? ''}`)}</td><td>${p.kind === 'ideas' ? (r.evidence_linked ? 'linked, unchecked' : 'none') : r.linked_ideas}</td></tr>`).join('')}</table>` : ''}
+      ${p.suggested_links?.length ? `<p class="hint">${p.suggested_links.length} post(s) look related to existing ideas; link them from the idea after import.</p>` : ''}
+      ${p.commit_token ? `<button type="button" class="btn pri" id="imp-go">Import ${p.valid} row${p.valid === 1 ? '' : 's'}</button>` : ''}`;
+    $('imp-go')?.addEventListener('click', async () => {
+      try {
+        const c = await api('POST', `${C()}/imports`, { ...body, dry_run: false, commit_token: p.commit_token });
+        $('imp-out').innerHTML = `<p class="msg">Imported ${c.created}. ${p.kind === 'ideas' ? 'They are in the Inbox for review.' : ''}</p>`;
+        f.reset(); renderImports(); inboxCount();
+      } catch (err) { flash(f, errText(err), true); }
+    });
+  } catch (err) { flash(f, errText(err), true); }
+};
+
+const TABS = ['bank', 'inbox', 'plans', 'sources', 'capture', 'imports', 'setup'];
+const RENDER = { inbox: renderInbox, plans: renderPlans, sources: renderSources, imports: renderImports };
+
 // ------------------------------------------------------------------ wiring
 $('client').onchange = () => switchClient($('client').value);
 $('author').onchange = () => { S.author = $('author').value; localStorage.setItem(`ib:author:${S.client}`, S.author); loadFilters(); search(); };
@@ -356,7 +546,8 @@ $('list').addEventListener('click', (e) => { const r = e.target.closest('.res');
 function mark() { document.querySelectorAll('#list .res').forEach((r) => r.setAttribute('aria-selected', String(+r.dataset.i === S.sel))); document.querySelector(`#list .res[data-i="${S.sel}"]`)?.scrollIntoView({ block: 'nearest' }); }
 document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => {
   document.querySelectorAll('.tabs button').forEach((x) => x.removeAttribute('aria-current')); b.setAttribute('aria-current', 'page');
-  for (const t of ['bank', 'capture', 'setup']) $(`tab-${t}`).hidden = t !== b.dataset.tab;
+  for (const t of TABS) $(`tab-${t}`).hidden = t !== b.dataset.tab;
+  const r = RENDER[b.dataset.tab]; if (r && S.client) r().catch((e) => console.warn(errText(e)));
 }));
 document.addEventListener('keydown', (e) => {
   const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName) && document.activeElement.id !== 'q';

@@ -3,6 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Hono, type Context } from 'hono';
+import { bodyLimit } from 'hono/body-limit';
 import { getCookie, setCookie, deleteCookie } from 'hono/cookie';
 import { asAdmin } from '../db/pool.ts';
 import { authMode, now, providerMode, fixedNow } from '../db/config.ts';
@@ -11,6 +12,10 @@ import * as core from '../service/core.ts';
 import { search } from '../service/search.ts';
 import { brief, trace } from '../service/brief.ts';
 import { makeSession, readSession } from './session.ts';
+import * as intake from '../service/intake.ts';
+import * as lib from '../service/library.ts';
+import * as imports from '../service/imports.ts';
+import { kickWorker } from '../service/jobs.ts';
 
 type Env = { Variables: { uid: string } };
 const COOKIE = 'ib_session';
@@ -22,6 +27,8 @@ export function createApp() {
   app.use('*', async (c, next) => {
     const t0 = Date.now();
     await next();
+    // Pick up jobs queued by a write once its transaction has committed.
+    if (c.req.method !== 'GET' && c.res.status < 300) kickWorker();
     c.header('X-Content-Type-Options', 'nosniff');
     c.header('Referrer-Policy', 'no-referrer');
     c.header('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'");
@@ -67,6 +74,9 @@ export function createApp() {
   });
   app.post('/api/session/logout', (c) => { deleteCookie(c, COOKIE, { path: '/' }); return c.json({ ok: true }); });
 
+  app.use('/api/*', bodyLimit({ maxSize: 36 * 1024 * 1024,
+    onError: () => { throw new AppError(413, 'too_large', 'Uploads are limited to 25 MB'); } }));
+
   // Everything else under /api requires a session, JSON bodies and a same-origin request.
   app.use('/api/*', async (c, next) => {
     if (c.req.path.startsWith('/api/dev/') || c.req.path === '/api/health' || c.req.path === '/api/session/logout') return next();
@@ -97,9 +107,40 @@ export function createApp() {
 
   app.get(`${C}/sources`, async (c) => c.json(await core.listSources(ctx(c), p(c, 'cid'))));
   app.post(`${C}/sources`, async (c) => {
-    const r = await core.createSource(ctx(c), p(c, 'cid'), await body(c), c.req.header('idempotency-key'));
-    return c.json(r, r.created && !r.replayed ? 201 : 200);
+    const b = await body(c);
+    if (b && typeof b === 'object' && 'file' in b) {
+      return c.json(await intake.uploadSource(ctx(c), p(c, 'cid'), b, c.req.header('idempotency-key')), 202);
+    }
+    const r = await core.createSource(ctx(c), p(c, 'cid'), b, c.req.header('idempotency-key'));
+    return c.json(r, r.job_id && !r.replayed ? 202 : r.created && !r.replayed ? 201 : 200);
   });
+  app.post(`${C}/sources/:sid/revoke`, async (c) => c.json(await lib.revokeSource(ctx(c), p(c, 'cid'), p(c, 'sid'), await body(c))));
+  app.post(`${C}/sources/:sid/extract`, async (c) => c.json(await intake.requestExtraction(ctx(c), p(c, 'cid'), p(c, 'sid')), 202));
+  app.get(`${C}/jobs`, async (c) => c.json(await intake.listJobs(ctx(c), p(c, 'cid'))));
+  app.get(`${C}/jobs/:jid`, async (c) => c.json(await intake.getJob(ctx(c), p(c, 'cid'), p(c, 'jid'))));
+  app.post(`${C}/jobs/:jid/retry`, async (c) => c.json(await intake.retryJob(ctx(c), p(c, 'cid'), p(c, 'jid'))));
+  app.get(`${C}/inbox`, async (c) => c.json(await intake.inbox(ctx(c), p(c, 'cid'))));
+
+  app.get(`${C}/imports`, async (c) => c.json(await imports.listImports(ctx(c), p(c, 'cid'))));
+  app.get(`${C}/imports/templates/:kind`, async (c) => {
+    await core.clientOverview(ctx(c), p(c, 'cid'));   // access check
+    const kind = p(c, 'kind').replace(/\.csv$/, '') as keyof typeof imports.TEMPLATES;
+    if (!imports.TEMPLATES[kind]) throw new AppError(404, 'not_found', 'Not found');
+    c.header('Content-Type', 'text/csv; charset=utf-8');
+    c.header('Content-Disposition', `attachment; filename="${kind}-template.csv"`);
+    return c.body(imports.TEMPLATES[kind]);
+  });
+  app.post(`${C}/imports`, async (c) => c.json(await imports.runImport(ctx(c), p(c, 'cid'), await body(c))));
+  app.post(`${C}/imports/:bid/revert`, async (c) => c.json(await imports.revertImport(ctx(c), p(c, 'cid'), p(c, 'bid'))));
+
+  app.get(`${C}/saved-searches`, async (c) => c.json(await lib.listSavedSearches(ctx(c), p(c, 'cid'))));
+  app.post(`${C}/saved-searches`, async (c) => c.json(await lib.saveSearch(ctx(c), p(c, 'cid'), await body(c)), 201));
+  app.delete(`${C}/saved-searches/:sid`, async (c) => c.json(await lib.deleteSavedSearch(ctx(c), p(c, 'cid'), p(c, 'sid'))));
+  app.get(`${C}/shortlists`, async (c) => c.json(await lib.listShortlists(ctx(c), p(c, 'cid'))));
+  app.post(`${C}/shortlists`, async (c) => c.json(await lib.createShortlist(ctx(c), p(c, 'cid'), await body(c)), 201));
+  app.post(`${C}/shortlists/:lid/items`, async (c) => c.json(await lib.setShortlistItem(ctx(c), p(c, 'cid'), p(c, 'lid'), await body(c))));
+  app.delete(`${C}/shortlists/:lid/items/:iid`, async (c) => c.json(await lib.removeShortlistItem(ctx(c), p(c, 'cid'), p(c, 'lid'), p(c, 'iid'))));
+  app.post(`${C}/shortlists/:lid/export`, async (c) => c.json(await lib.exportShortlist(ctx(c), p(c, 'cid'), p(c, 'lid'))));
   app.get(`${C}/sources/:sid`, async (c) => c.json(await core.getSource(ctx(c), p(c, 'cid'), p(c, 'sid'))));
   app.get(`${C}/passages/:pid/restricted`, async (c) => c.json(await core.getRestrictedPassage(ctx(c), p(c, 'cid'), p(c, 'pid'))));
 

@@ -10,7 +10,7 @@ const secret = () => {
   throw new Error('SESSION_SECRET (32+ chars) is required outside fixture mode');
 };
 const b64 = (s: string) => Buffer.from(s).toString('base64url');
-const sign = (p: string) => createHmac('sha256', secret()).update(p).digest('base64url');
+export const sign = (p: string) => createHmac('sha256', secret()).update(p).digest('base64url');
 
 export function makeSession(userId: string, ttlSeconds = 12 * 3600) {
   const payload = b64(JSON.stringify({ uid: userId, exp: Math.floor(Date.now() / 1000) + ttlSeconds }));

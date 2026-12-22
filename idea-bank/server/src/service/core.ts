@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { asUser, type Db } from '../db/pool.ts';
 import { AppError, conflict, fromDb, invalid, notFound } from './errors.ts';
 import * as S from './schemas.ts';
+import { enqueueExtraction } from './jobs.ts';
 
 export type Ctx = { userId: string; now: Date };
 export type Client = { id: string; name: string; slug: string; time_zone: string; collection_id: string };
@@ -145,7 +146,7 @@ export async function createBrief(ctx: Ctx, clientId: string, authorId: string, 
 }
 
 // ---------------------------------------------------------------------------- sources and passages
-type PassageIn = { label?: string | null; speaker?: string | null; locator?: string | null; allowed_use: string; text: string };
+export type PassageIn = { label?: string | null; speaker?: string | null; locator?: string | null; allowed_use: string; text: string };
 
 export function splitPasted(text: string, use: string): PassageIn[] {
   return text.split(/\r?\n\s*\r?\n/).map((b) => b.trim()).filter(Boolean).map((block, i) => {
@@ -158,84 +159,110 @@ export function splitPasted(text: string, use: string): PassageIn[] {
   });
 }
 
+export type SourceMeta = Omit<S.SourceInputT, 'passages' | 'text' | 'default_use' | 'extract'>;
+export type Stored = { source_id: string; source_version_id?: string; version?: number; status: 'created' | 'new_version' | 'duplicate';
+  created: boolean; passages?: unknown[]; review_needed?: string[] };
+
+export function contentHash(passages: PassageIn[]) {
+  const norm = (s: string) => s.replace(/\s+/g, ' ').trim();
+  return createHash('sha256').update(JSON.stringify(passages.map((p) =>
+    [p.speaker ?? null, p.locator ?? null, p.allowed_use, norm(p.text)]))).digest('hex');
+}
+
+// Store a source (or a new version of one) with its passages. Exact content replays return the
+// existing source; a known external id with changed content becomes a new version and lists the
+// ideas whose evidence needs another look. Verified evidence is never overwritten.
+export async function storeSource(db: Db, ctx: Ctx, client: Client, input: SourceMeta, passages: PassageIn[],
+                                  opts: { objectKey?: string } = {}): Promise<Stored> {
+  const hash = contentHash(passages);
+  const { rows: [same] } = await db.query(
+    `select v.source_id, v.id from ib.source_versions v where v.collection_id = $1 and v.content_hash = $2`, [client.collection_id, hash]);
+  if (same) return { source_id: same.source_id, source_version_id: same.id, status: 'duplicate', created: false };
+
+  let sourceId: string, version = 1, reviewNeeded: string[] = [];
+  const existing = input.external_id
+    ? (await db.query('select id from ib.sources where collection_id = $1 and external_id = $2', [client.collection_id, input.external_id])).rows[0]
+    : null;
+  if (existing) {
+    sourceId = existing.id;
+    const { rows: [v] } = await db.query('select coalesce(max(version), 0) + 1 as next from ib.source_versions where source_id = $1', [sourceId]);
+    version = v.next;
+    const { rows } = await db.query(
+      `select distinct e.idea_id from ib.idea_evidence e join ib.passages p on p.id = e.passage_id where p.source_id = $1`, [sourceId]);
+    reviewNeeded = rows.map((r) => r.idea_id);
+  } else {
+    const p = input.permissions ?? {};
+    const { rows: [s] } = await db.query(
+      `insert into ib.sources (collection_id, kind, title, external_id, canonical_url, publisher, published_at, observed_at,
+         may_process_externally, may_use_internal_research, may_paraphrase, may_quote, may_name_subject, embargo_until, sensitivity, created_by)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,auth.uid()) returning id`,
+      [client.collection_id, input.kind, input.title, input.external_id ?? null, input.canonical_url ?? null, input.publisher ?? null,
+       input.published_at ?? null, ctx.now, p.may_process_externally ?? null, p.may_use_internal_research ?? null,
+       p.may_paraphrase ?? null, p.may_quote ?? null, p.may_name_subject ?? null, input.embargo_until ?? null,
+       input.sensitivity ?? 'normal']);
+    sourceId = s.id;
+  }
+  const { rows: [ver] } = await db.query(
+    `insert into ib.source_versions (source_id, collection_id, version, content_hash, object_key, created_by)
+     values ($1,$2,$3,$4,$5,auth.uid()) returning id`,
+    [sourceId, client.collection_id, version, hash, opts.objectKey ?? null]);
+  let offset = 0;
+  const out = [];
+  for (const [i, p] of passages.entries()) {
+    const start = offset, end = offset + p.text.length;
+    offset = end + 2;
+    const offRecord = p.allowed_use === 'off_record';
+    const { rows: [row] } = await db.query(
+      `insert into ib.passages (collection_id, source_id, source_version_id, seq, label, speaker, locator, char_start, char_end, allowed_use, text)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) returning id, seq, label, speaker, locator, allowed_use`,
+      [client.collection_id, sourceId, ver.id, i + 1, p.label ?? `p${i + 1}`, p.speaker ?? null, p.locator ?? null, start, end,
+       p.allowed_use, offRecord ? null : p.text]);
+    if (offRecord) {
+      await db.query('insert into ib.restricted_passages (passage_id, collection_id, text) values ($1,$2,$3)', [row.id, client.collection_id, p.text]);
+    }
+    out.push(row);
+  }
+  await audit(db, ctx, client.collection_id, existing ? 'source_versioned' : 'source_created', 'source', sourceId,
+    { version, passages: passages.length });
+  return { source_id: sourceId, source_version_id: ver.id, version, status: existing ? 'new_version' : 'created', created: true,
+           passages: out, review_needed: reviewNeeded };
+}
+
+// Run fn once per (client, operation, key). A replay with the same body returns the first
+// response; the same key with a different body is a conflict.
+export async function idempotent(db: Db, client: Client, operation: string, key: string | undefined, body: unknown,
+                                 fn: () => Promise<Record<string, unknown>>) {
+  if (!key || key.length > 200) throw invalid('An Idempotency-Key header (up to 200 characters) is required');
+  const requestHash = createHash('sha256').update(JSON.stringify(body)).digest('hex');
+  await db.query('select pg_advisory_xact_lock(hashtext($1))', [`${client.collection_id}:${operation}`]);
+  const { rows: [prior] } = await db.query(
+    `select request_hash, response from ib.idempotency_keys where collection_id = $1 and operation = $2 and key = $3`,
+    [client.collection_id, operation, key]);
+  if (prior) {
+    if (prior.request_hash !== requestHash) throw conflict('idempotency_key_reused', 'That Idempotency-Key was used for a different request');
+    return { ...prior.response, replayed: true };
+  }
+  const response = await fn();
+  await db.query(`insert into ib.idempotency_keys (collection_id, operation, key, request_hash, response) values ($1,$2,$3,$4,$5)`,
+    [client.collection_id, operation, key, requestHash, JSON.stringify(response)]);
+  return response;
+}
+
 export async function createSource(ctx: Ctx, clientId: string, body: unknown, idemKey: string | undefined) {
   const input = S.parse(S.SourceInput, body);
   if (!idemKey || idemKey.length > 200) throw invalid('An Idempotency-Key header (up to 200 characters) is required');
   const passages: PassageIn[] = input.passages ?? splitPasted(input.text!, input.default_use ?? 'unknown');
   if (!passages.length) throw invalid('The source has no readable text');
-  const norm = (s: string) => s.replace(/\s+/g, ' ').trim();
-  const contentHash = createHash('sha256').update(JSON.stringify(passages.map((p) =>
-    [p.speaker ?? null, p.locator ?? null, p.allowed_use, norm(p.text)]))).digest('hex');
-  const requestHash = createHash('sha256').update(JSON.stringify(input)).digest('hex');
-
+  const { passages: _p, text: _t, default_use: _d, extract, ...meta } = input;
   return run(ctx, async (db) => {
     const client = await requireClient(db, clientId);
     await requireEdit(db, client.collection_id);
-    // Serialise concurrent replays of the same key or content within this client.
-    await db.query('select pg_advisory_xact_lock(hashtext($1))', [`${client.collection_id}:source`]);
-    const { rows: [prior] } = await db.query(
-      `select request_hash, response from ib.idempotency_keys where collection_id = $1 and operation = 'create_source' and key = $2`,
-      [client.collection_id, idemKey]);
-    if (prior) {
-      if (prior.request_hash !== requestHash) throw conflict('idempotency_key_reused', 'That Idempotency-Key was used for a different request');
-      return { ...prior.response, replayed: true };
-    }
-    const remember = async (response: Record<string, unknown>) => {
-      await db.query(`insert into ib.idempotency_keys (collection_id, operation, key, request_hash, response) values ($1,'create_source',$2,$3,$4)`,
-        [client.collection_id, idemKey, requestHash, JSON.stringify(response)]);
-      return response;
-    };
-
-    const { rows: [same] } = await db.query(
-      `select v.source_id from ib.source_versions v where v.collection_id = $1 and v.content_hash = $2`, [client.collection_id, contentHash]);
-    if (same) return remember({ source_id: same.source_id, status: 'duplicate', created: false });
-
-    let sourceId: string, version = 1, reviewNeeded: string[] = [];
-    const existing = input.external_id
-      ? (await db.query('select id from ib.sources where collection_id = $1 and external_id = $2', [client.collection_id, input.external_id])).rows[0]
-      : null;
-    if (existing) {
-      sourceId = existing.id;
-      const { rows: [v] } = await db.query('select coalesce(max(version), 0) + 1 as next from ib.source_versions where source_id = $1', [sourceId]);
-      version = v.next;
-      const { rows } = await db.query(
-        `select distinct e.idea_id from ib.idea_evidence e join ib.passages p on p.id = e.passage_id where p.source_id = $1`, [sourceId]);
-      reviewNeeded = rows.map((r) => r.idea_id);
-    } else {
-      const p = input.permissions;
-      const { rows: [s] } = await db.query(
-        `insert into ib.sources (collection_id, kind, title, external_id, canonical_url, publisher, published_at, observed_at,
-           may_process_externally, may_use_internal_research, may_paraphrase, may_quote, may_name_subject, embargo_until, sensitivity, created_by)
-         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,auth.uid()) returning id`,
-        [client.collection_id, input.kind, input.title, input.external_id ?? null, input.canonical_url ?? null, input.publisher ?? null,
-         input.published_at ?? null, ctx.now, p.may_process_externally ?? null, p.may_use_internal_research ?? null,
-         p.may_paraphrase ?? null, p.may_quote ?? null, p.may_name_subject ?? null, input.embargo_until ?? null,
-         input.sensitivity ?? 'normal']);
-      sourceId = s.id;
-    }
-    const { rows: [ver] } = await db.query(
-      `insert into ib.source_versions (source_id, collection_id, version, content_hash, created_by) values ($1,$2,$3,$4,auth.uid()) returning id`,
-      [sourceId, client.collection_id, version, contentHash]);
-    let offset = 0;
-    const out = [];
-    for (const [i, p] of passages.entries()) {
-      const start = offset, end = offset + p.text.length;
-      offset = end + 2;
-      const offRecord = p.allowed_use === 'off_record';
-      const { rows: [row] } = await db.query(
-        `insert into ib.passages (collection_id, source_id, source_version_id, seq, label, speaker, locator, char_start, char_end, allowed_use, text)
-         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) returning id, seq, label, speaker, locator, allowed_use`,
-        [client.collection_id, sourceId, ver.id, i + 1, p.label ?? `p${i + 1}`, p.speaker ?? null, p.locator ?? null, start, end,
-         p.allowed_use, offRecord ? null : p.text]);
-      if (offRecord) {
-        await db.query('insert into ib.restricted_passages (passage_id, collection_id, text) values ($1,$2,$3)', [row.id, client.collection_id, p.text]);
-      }
-      out.push(row);
-    }
-    await audit(db, ctx, client.collection_id, existing ? 'source_versioned' : 'source_created', 'source', sourceId,
-      { version, passages: passages.length });
-    return remember({ source_id: sourceId, version, status: existing ? 'new_version' : 'created', created: true,
-                      passages: out, review_needed: reviewNeeded });
+    return idempotent(db, client, 'create_source', idemKey, input, async () => {
+      const stored = await storeSource(db, ctx, client, meta, passages);
+      const job = extract && stored.source_version_id
+        ? await enqueueExtraction(db, ctx, client, stored.source_id, stored.source_version_id) : null;
+      return { ...stored, job_id: job?.id ?? null, job_status: job?.status ?? null };
+    });
   });
 }
 
@@ -244,7 +271,7 @@ export async function listSources(ctx: Ctx, clientId: string) {
     const client = await requireClient(db, clientId);
     const { rows } = await db.query(
       `select s.id, s.kind, s.title, s.external_id, s.publisher, s.published_at, s.may_paraphrase, s.may_quote,
-              s.may_process_externally, s.may_name_subject, s.created_at,
+              s.may_process_externally, s.may_name_subject, s.processing_state, s.created_at,
               (select count(*)::int from ib.passages p where p.source_id = s.id) as passages
          from ib.sources s where s.collection_id = $1 order by s.created_at desc`, [client.collection_id]);
     return rows;
