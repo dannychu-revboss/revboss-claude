@@ -16,7 +16,8 @@
     "start": "tsx src/server.ts",
     "typecheck": "tsc --noEmit",
     "test": "NODE_ENV=test tsx --test --test-concurrency=1 tests/*.test.ts",
-    "worker": "tsx src/worker.ts"
+    "worker": "tsx src/worker.ts",
+    "client:add": "tsx src/db/add-client.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0",

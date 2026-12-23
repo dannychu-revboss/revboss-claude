@@ -95,7 +95,11 @@ npm run worker -- --watch
    ```bash
    python3 idea-bank/tools/cards_to_import_csv.py cards.json --out ideas.csv
    ```
-3. In the app, create the authors it lists (for example Iara Peng), then preview `ideas.csv` under **Imports**.
+3. Add the client and its author to your local database (there is no client admin screen yet; `db:reset` wipes it, so run this again after a reset):
+   ```bash
+   npm run client:add -- "JustFund" "Iara Peng" --tz America/Los_Angeles
+   ```
+   Pick **Me (local)** in the user menu and **JustFund** in the client menu, then preview `ideas.csv` under **Imports**.
 4. Approve and import only after reviewing the preview. Quotes and facts are not carried over. They need the source files uploaded with confirmed rights, and are then linked as evidence. The artifact itself is never changed.
 
 ## Checks actually run (2026-12-22, this container)
