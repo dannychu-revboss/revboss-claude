@@ -14,7 +14,7 @@ case "${1:-start}" in
   start)
     if [ ! -f "$DATA/PG_VERSION" ]; then
       mkdir -p "$DATA"; [ "$(id -u)" = 0 ] && chown postgres "$DATA"
-      run "$BIN/initdb" -D "$DATA" -U postgres --auth=trust -E UTF8 --locale=C.UTF-8 >/dev/null
+      run "$BIN/initdb" -D "$DATA" -U postgres --auth=trust -E UTF8 --locale=C >/dev/null
     fi
     if run "$BIN/pg_ctl" -D "$DATA" status >/dev/null 2>&1; then echo "already running on $PORT"; exit 0; fi
     run "$BIN/pg_ctl" -D "$DATA" -l "$DATA/server.log" -o "-p $PORT -k /tmp -c listen_addresses=127.0.0.1 -c timezone=UTC" -w start >/dev/null
